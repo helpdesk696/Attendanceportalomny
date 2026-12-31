@@ -1,0 +1,6 @@
+{
+  "name": "Omnypark Attendance",
+  "description": "Employee attendance tracking web app with rotating QR codes, GPS verification, shift schedules, and Excel/PDF reports.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

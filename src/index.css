@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #111827;
+  --color-canvas: #f8f9fa;
+  --color-accent: #047857;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: #111827;
+    background-color: #f8f9fa;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  button, a, input, select {
+    outline-color: #047857;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.logo-crisp {
+  image-rendering: -webkit-optimize-contrast;
+}
