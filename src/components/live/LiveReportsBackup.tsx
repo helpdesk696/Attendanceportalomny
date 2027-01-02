@@ -28,6 +28,7 @@ import {
   formatDayStatusLabel,
 } from '../../lib/reportExports';
 import { supabase } from '../../lib/supabase';
+import { getSiteOrderRank, sortSitesByDisplayOrder } from '../../lib/siteColors';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { EmployeeRecord, ScheduleRecord, SiteRecord } from '../../types/attendance';
 import { SiteBadge } from '../common/SiteBadge';
@@ -398,7 +399,7 @@ export function LiveReportsBackup({
               className="ui-select mt-1 text-xs"
             >
               <option value="all">All sites</option>
-              {sites.map((s) => (
+              {sortSitesByDisplayOrder(sites).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
@@ -511,14 +512,14 @@ export function LiveReportsBackup({
               <thead className="ui-table-head">
                 <tr>
                   <th className="py-3 px-5">Employee</th>
-                  <th className="py-3 px-3 text-right">Present</th>
-                  <th className="py-3 px-3 text-right">Late</th>
-                  <th className="py-3 px-3 text-right">Absent</th>
-                  <th className="py-3 px-3 text-right">Sick</th>
-                  <th className="py-3 px-3 text-right">Annual</th>
-                  <th className="py-3 px-3 text-right">Manual</th>
-                  <th className="py-3 px-3 text-right">Worked</th>
-                  <th className="py-3 px-5 text-right">OT</th>
+                  <th className="py-3 px-3 text-center">Present</th>
+                  <th className="py-3 px-3 text-center">Late</th>
+                  <th className="py-3 px-3 text-center">Absent</th>
+                  <th className="py-3 px-3 text-center">Sick</th>
+                  <th className="py-3 px-3 text-center">Annual</th>
+                  <th className="py-3 px-3 text-center">Manual</th>
+                  <th className="py-3 px-3 text-center">Worked</th>
+                  <th className="py-3 px-5 text-center">OT</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -530,20 +531,20 @@ export function LiveReportsBackup({
                         <SiteBadge name={e.primarySiteName} compact />
                       </div>
                     </td>
-                    <td className="py-3 px-3 text-right num-strong text-zinc-900">{e.presentDays}</td>
-                    <td className="py-3 px-3 text-right num-strong text-amber-700">
+                    <td className="py-3 px-3 text-center num-strong text-zinc-900">{e.presentDays}</td>
+                    <td className="py-3 px-3 text-center num-strong text-amber-700">
                       {e.lateDays}
                     </td>
-                    <td className="py-3 px-3 text-right num-strong text-red-700">
+                    <td className="py-3 px-3 text-center num-strong text-red-700">
                       {e.absentDays + e.missingOutDays}
                     </td>
-                    <td className="py-3 px-3 text-right num-strong text-sky-700">{e.sickLeaveDays}</td>
-                    <td className="py-3 px-3 text-right num-strong text-sky-700">{e.annualLeaveDays}</td>
-                    <td className="py-3 px-3 text-right num-strong text-zinc-700">{e.manualEntries}</td>
-                    <td className="py-3 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
+                    <td className="py-3 px-3 text-center num-strong text-sky-700">{e.sickLeaveDays}</td>
+                    <td className="py-3 px-3 text-center num-strong text-sky-700">{e.annualLeaveDays}</td>
+                    <td className="py-3 px-3 text-center num-strong text-zinc-700">{e.manualEntries}</td>
+                    <td className="py-3 px-3 text-center num-strong text-zinc-950 whitespace-nowrap">
                       {formatHoursDecimal(e.workedMinutes)}h
                     </td>
-                    <td className="py-3 px-5 text-right num-strong text-emerald-700 whitespace-nowrap">
+                    <td className="py-3 px-5 text-center num-strong text-emerald-700 whitespace-nowrap">
                       {e.overtimeMinutes > 0 ? `${formatHoursDecimal(e.overtimeMinutes)}h` : '0.00h'}
                     </td>
                   </tr>
@@ -557,36 +558,44 @@ export function LiveReportsBackup({
               <thead className="ui-table-head">
                 <tr>
                   <th className="py-3 px-5">Site</th>
-                  <th className="py-3 px-3 text-right">Worked shifts</th>
-                  <th className="py-3 px-3 text-right">Late</th>
-                  <th className="py-3 px-3 text-right">Absent</th>
-                  <th className="py-3 px-3 text-right">Sick</th>
-                  <th className="py-3 px-3 text-right">Annual</th>
-                  <th className="py-3 px-3 text-right">Manual</th>
-                  <th className="py-3 px-3 text-right">Worked hrs</th>
-                  <th className="py-3 px-5 text-right">OT hrs</th>
+                  <th className="py-3 px-3 text-center">Worked shifts</th>
+                  <th className="py-3 px-3 text-center">Late</th>
+                  <th className="py-3 px-3 text-center">Absent</th>
+                  <th className="py-3 px-3 text-center">Sick</th>
+                  <th className="py-3 px-3 text-center">Annual</th>
+                  <th className="py-3 px-3 text-center">Manual</th>
+                  <th className="py-3 px-3 text-center">Worked hrs</th>
+                  <th className="py-3 px-5 text-center">OT hrs</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
-                {siteSummaries.map((s) => (
+                {[...siteSummaries]
+                  .sort((a, b) => {
+                    const rankDiff =
+                      getSiteOrderRank(siteById[a.siteId] ?? a.siteName) -
+                      getSiteOrderRank(siteById[b.siteId] ?? b.siteName);
+                    if (rankDiff !== 0) return rankDiff;
+                    return a.siteName.localeCompare(b.siteName);
+                  })
+                  .map((s) => (
                   <tr key={s.siteId} className="hover:bg-[#fafaf9] transition-colors">
                     <td className="py-3 px-5">
                       <SiteBadge site={siteById[s.siteId]} name={s.siteName} />
                     </td>
-                    <td className="py-3 px-3 text-right num-strong text-zinc-950">{s.workedShifts}</td>
-                    <td className="py-3 px-3 text-right num-strong text-amber-700">
+                    <td className="py-3 px-3 text-center num-strong text-zinc-950">{s.workedShifts}</td>
+                    <td className="py-3 px-3 text-center num-strong text-amber-700">
                       {s.lateShifts}
                     </td>
-                    <td className="py-3 px-3 text-right num-strong text-red-700">
+                    <td className="py-3 px-3 text-center num-strong text-red-700">
                       {s.absentShifts}
                     </td>
-                    <td className="py-3 px-3 text-right num-strong text-sky-700">{s.sickLeaveDays}</td>
-                    <td className="py-3 px-3 text-right num-strong text-sky-700">{s.annualLeaveDays}</td>
-                    <td className="py-3 px-3 text-right num-strong text-zinc-700">{s.manualEntries}</td>
-                    <td className="py-3 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
+                    <td className="py-3 px-3 text-center num-strong text-sky-700">{s.sickLeaveDays}</td>
+                    <td className="py-3 px-3 text-center num-strong text-sky-700">{s.annualLeaveDays}</td>
+                    <td className="py-3 px-3 text-center num-strong text-zinc-700">{s.manualEntries}</td>
+                    <td className="py-3 px-3 text-center num-strong text-zinc-950 whitespace-nowrap">
                       {formatHoursDecimal(s.workedMinutes)}h
                     </td>
-                    <td className="py-3 px-5 text-right num-strong text-emerald-700 whitespace-nowrap">
+                    <td className="py-3 px-5 text-center num-strong text-emerald-700 whitespace-nowrap">
                       {s.overtimeMinutes > 0 ? `${formatHoursDecimal(s.overtimeMinutes)}h` : '0.00h'}
                     </td>
                   </tr>
@@ -602,8 +611,8 @@ export function LiveReportsBackup({
                   <th className="py-3 px-5">Date</th>
                   <th className="py-3 px-3">Employee</th>
                   <th className="py-3 px-3">Site</th>
-                  <th className="py-3 px-3">In / Out</th>
-                  <th className="py-3 px-3 text-right">Worked / OT</th>
+                  <th className="py-3 px-3 text-center">In / Out</th>
+                  <th className="py-3 px-3 text-center">Worked / OT</th>
                   <th className="py-3 px-5">Status / Leave</th>
                 </tr>
               </thead>
@@ -623,10 +632,10 @@ export function LiveReportsBackup({
                         compact
                       />
                     </td>
-                    <td className="py-2.5 px-3 num-strong text-zinc-800 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center num-strong text-zinc-800 whitespace-nowrap">
                       {formatDubaiTime(r.punchInAt)} / {formatDubaiTime(r.punchOutAt)}
                     </td>
-                    <td className="py-2.5 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center num-strong text-zinc-950 whitespace-nowrap">
                       {r.workedMinutes > 0 ? formatMinutes(r.workedMinutes) : '—'}
                       {r.overtimeMinutes > 0 && (
                         <span className="ml-1 text-emerald-700">

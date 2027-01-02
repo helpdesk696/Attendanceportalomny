@@ -32,7 +32,7 @@ import {
   LEGAL_TRADEMARK_NOTICE,
   ROLE_LABELS,
 } from '../../lib/config';
-import { getSiteColor } from '../../lib/siteColors';
+import { getSiteColor, sortSitesByDisplayOrder } from '../../lib/siteColors';
 import { supabase } from '../../lib/supabase';
 import type {
   EmployeeRecord,
@@ -639,25 +639,23 @@ export function LiveAdminWorkspace() {
                     </p>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {sites
-                      .filter((s) => s.isActive)
-                      .map((site) => {
-                        const color = getSiteColor(site);
-                        return (
-                          <div key={site.id} className="space-y-2">
-                            <div
-                              className={`h-[3px] w-full rounded-full ${color.bar}`}
-                              aria-hidden="true"
-                            />
-                            <LiveQrCard
-                              siteId={site.id}
-                              siteName={site.name}
-                              compact
-                            />
-                          </div>
-                        );
-                      })}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                    {sortSitesByDisplayOrder(sites.filter((s) => s.isActive)).map((site) => {
+                      const color = getSiteColor(site);
+                      return (
+                        <div key={site.id} className="space-y-2 h-full flex flex-col">
+                          <div
+                            className={`h-[3px] w-full rounded-full ${color.bar}`}
+                            aria-hidden="true"
+                          />
+                          <LiveQrCard
+                            siteId={site.id}
+                            siteName={site.name}
+                            compact
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

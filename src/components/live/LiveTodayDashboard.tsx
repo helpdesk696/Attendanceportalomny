@@ -14,7 +14,11 @@ import {
   type DbLeaveRow,
   type DbLeaveTypeRef,
 } from '../../lib/attendanceCalc';
-import { getSiteColor } from '../../lib/siteColors';
+import {
+  getSiteColor,
+  getSiteOrderRank,
+  sortSitesByDisplayOrder,
+} from '../../lib/siteColors';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { EmployeeRecord, ScheduleRecord, SiteRecord } from '../../types/attendance';
 import { SiteBadge } from '../common/SiteBadge';
@@ -192,6 +196,10 @@ export function LiveTodayDashboard({
     return Array.from(groups.values()).sort((a, b) => {
       if (a.key === '__off__') return 1;
       if (b.key === '__off__') return -1;
+      const rankDiff =
+        getSiteOrderRank(siteById[a.key] ?? a.name) -
+        getSiteOrderRank(siteById[b.key] ?? b.name);
+      if (rankDiff !== 0) return rankDiff;
       return a.name.localeCompare(b.name);
     });
   }, [filteredRows, siteById]);
@@ -274,7 +282,7 @@ export function LiveTodayDashboard({
             className="ui-input-sm font-semibold text-zinc-700"
           >
             <option value="all">All sites</option>
-            {sites.map((s) => (
+            {sortSitesByDisplayOrder(sites).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
@@ -322,7 +330,7 @@ export function LiveTodayDashboard({
               onClick={() =>
                 setQuickFilter((prev) => (prev === card.id ? 'all' : card.id))
               }
-              className={`text-left px-5 py-5 transition-colors duration-150 cursor-pointer ${
+              className={`flex flex-col items-center justify-center text-center px-5 py-5 transition-colors duration-150 cursor-pointer ${
                 active
                   ? 'bg-zinc-950 text-white'
                   : 'bg-white hover:bg-[#fafaf9] text-zinc-950'
@@ -407,9 +415,9 @@ export function LiveTodayDashboard({
         </div>
       </div>
 
-      {/* Grouped by site view */}
+      {/* Grouped by site two-column grid */}
       {viewMode === 'by-site' ? (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
           {groupedBySite.map((group) => {
             const siteActive = group.rows.filter(isRowActive).length;
             const siteLate = group.rows.filter((r) => r.isLate).length;
@@ -433,10 +441,10 @@ export function LiveTodayDashboard({
                 : getSiteColor(siteById[group.key] ?? group.name);
 
             return (
-              <section key={group.key} className="ui-panel">
-                <div className={`h-[3px] w-full ${siteColor.bar}`} aria-hidden="true" />
-                <div className="flex flex-col gap-2 px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2.5">
+              <section key={group.key} className="ui-panel flex flex-col h-full">
+                <div className={`h-[3px] w-full shrink-0 ${siteColor.bar}`} aria-hidden="true" />
+                <div className="flex flex-col items-center justify-center text-center gap-2 px-5 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80">
+                  <div className="inline-flex items-center justify-center gap-2">
                     {group.key === '__off__' ? (
                       <h3 className="text-sm font-bold text-zinc-700">{group.name}</h3>
                     ) : (
@@ -447,7 +455,7 @@ export function LiveTodayDashboard({
                     </span>
                   </div>
                   {group.key !== '__off__' && (
-                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs num-strong">
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs num-strong">
                       <span className="text-emerald-700">
                         {isToday ? `${siteActive} active` : `${sitePresent} worked`}
                       </span>
@@ -472,11 +480,11 @@ export function LiveTodayDashboard({
                   )}
                 </div>
 
-                <div className="divide-y divide-zinc-100">
+                <div className="divide-y divide-zinc-100 flex-1">
                   {group.rows.map((row) => (
                     <div
                       key={row.employee.id}
-                      className="flex flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between hover:bg-[#fafaf9] transition-colors"
+                      className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-[#fafaf9] transition-colors"
                     >
                       <div className="min-w-0">
                         <button
@@ -559,7 +567,7 @@ export function LiveTodayDashboard({
           })}
 
           {groupedBySite.length === 0 && (
-            <div className="ui-panel py-12 px-6 text-center text-sm text-zinc-500">
+            <div className="md:col-span-2 ui-panel py-12 px-6 text-center text-sm text-zinc-500">
               No employees match this filter for {selectedDate}.
             </div>
           )}
@@ -573,8 +581,8 @@ export function LiveTodayDashboard({
                 <tr>
                   <th className="py-3 px-6">Employee</th>
                   <th className="py-3 px-4">Site &amp; shift</th>
-                  <th className="py-3 px-4">In / Out</th>
-                  <th className="py-3 px-4 text-right">Worked / OT</th>
+                  <th className="py-3 px-4 text-center">In / Out</th>
+                  <th className="py-3 px-4 text-center">Worked / OT</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-6 text-right">Actions</th>
                 </tr>
@@ -613,7 +621,7 @@ export function LiveTodayDashboard({
                         {row.shiftLabel}
                       </p>
                     </td>
-                    <td className="py-3 px-4 num-strong text-xs text-zinc-900 whitespace-nowrap">
+                    <td className="py-3 px-4 text-center num-strong text-xs text-zinc-900 whitespace-nowrap">
                       {formatDubaiTime(row.punchInAt)} / {formatDubaiTime(row.punchOutAt)}
                       {isRowActive(row) && isToday && (
                         <span className="block text-[11px] font-sans font-semibold text-emerald-700">
@@ -621,7 +629,7 @@ export function LiveTodayDashboard({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right num-strong text-xs text-zinc-950 whitespace-nowrap">
+                    <td className="py-3 px-4 text-center num-strong text-xs text-zinc-950 whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
                         <span className="block text-[11px] text-emerald-700">

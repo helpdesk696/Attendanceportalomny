@@ -164,3 +164,34 @@ export function getSiteColor(
   const fallbackPool = SITE_PALETTE.slice(4);
   return fallbackPool[hashString(key) % fallbackPool.length];
 }
+
+/**
+ * Preferred display order for site cards/tabs across Admin & HR dashboards:
+ * 1. Omnypark Office
+ * 2. Emaar Avigna
+ * 3. Remaining sites alphabetically (Weekly off always last when present).
+ */
+export function getSiteOrderRank(
+  siteOrName?: Pick<SiteRecord, 'slug' | 'name' | 'id'> | string | null
+): number {
+  if (!siteOrName) return 999;
+  const key =
+    typeof siteOrName === 'string'
+      ? siteOrName.trim().toLowerCase()
+      : `${siteOrName.slug} ${siteOrName.name}`.trim().toLowerCase();
+
+  if (!key || key === '__off__' || key === 'weekly off') return 1000;
+  if (key.includes('omnypark') || key.includes('office') || key.includes('hq')) return 0;
+  if (key.includes('emaar') || key.includes('avigna')) return 1;
+  return 10;
+}
+
+export function sortSitesByDisplayOrder<
+  T extends Pick<SiteRecord, 'slug' | 'name' | 'id'>,
+>(sites: T[]): T[] {
+  return [...sites].sort((a, b) => {
+    const rankDiff = getSiteOrderRank(a) - getSiteOrderRank(b);
+    if (rankDiff !== 0) return rankDiff;
+    return a.name.localeCompare(b.name);
+  });
+}

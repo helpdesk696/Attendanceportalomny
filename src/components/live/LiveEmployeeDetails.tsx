@@ -222,7 +222,7 @@ export function LiveEmployeeDetails({
               totals.otMin > 0 ? `+${formatMinutes(totals.otMin)} OT` : '0m overtime',
           },
         ].map((stat) => (
-          <div key={stat.label} className="px-5 py-5">
+          <div key={stat.label} className="px-5 py-5 text-center flex flex-col items-center justify-center">
             <p className="text-xs font-medium text-zinc-500">{stat.label}</p>
             <p className="mt-2.5 num-kpi text-[28px] sm:text-[32px] text-zinc-950">
               {stat.value}
@@ -279,8 +279,8 @@ export function LiveEmployeeDetails({
                 <tr>
                   <th className="py-2.5 px-5">Date</th>
                   <th className="py-2.5 px-3">Site</th>
-                  <th className="py-2.5 px-3">In / Out</th>
-                  <th className="py-2.5 px-3 text-right">Worked / OT</th>
+                  <th className="py-2.5 px-3 text-center">In / Out</th>
+                  <th className="py-2.5 px-3 text-center">Worked / OT</th>
                   <th className="py-2.5 px-5">Status</th>
                   {isAdmin && onOpenManualEntry && (
                     <th className="py-2.5 px-5 text-right">Correct</th>
@@ -307,10 +307,10 @@ export function LiveEmployeeDetails({
                         )}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 num-strong text-zinc-800 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center num-strong text-zinc-800 whitespace-nowrap">
                       {formatDubaiTime(row.punchInAt)} / {formatDubaiTime(row.punchOutAt)}
                     </td>
-                    <td className="py-2.5 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center num-strong text-zinc-950 whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
                         <span className="ml-1 text-emerald-700">
