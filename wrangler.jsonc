@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "omnypark-attendance",
+  "name": "attendanceportalomny",
   "compatibility_date": "2026-12-30",
   "assets": {
     "directory": "./dist",
