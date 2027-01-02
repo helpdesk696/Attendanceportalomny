@@ -771,17 +771,31 @@ export function AdminDashboardView() {
                           className="h-full rounded-xl border border-zinc-200/90 bg-white overflow-hidden flex flex-col"
                         >
                           <div className={`h-[3px] w-full shrink-0 ${color.bar}`} aria-hidden="true" />
+                          <div className={`px-5 pt-4 pb-3 border-b border-zinc-100 flex items-center justify-center gap-2.5 ${color.rowTint}`}>
+                            <span
+                              aria-hidden="true"
+                              className={`h-2.5 w-2.5 rounded-full shrink-0 ${color.dot}`}
+                            />
+                            <span className="text-base sm:text-lg font-bold tracking-[-0.02em] text-zinc-950">
+                              {site.name}
+                            </span>
+                            <span
+                              className={`inline-flex items-center justify-center rounded-full border min-w-[30px] h-[26px] px-2.5 num-strong text-xs leading-none ${color.softBg} ${color.softText} ${color.softBorder}`}
+                            >
+                              {staffCount}
+                            </span>
+                          </div>
                           <div className="p-5 flex-1 flex flex-col items-center justify-between text-center gap-3">
-                            <SiteBadge name={site.name} />
-                            <div className="w-full py-3 border-y border-zinc-100 flex flex-col items-center justify-center">
-                              <span className={`num-kpi text-[36px] ${color.softText}`}>
-                                {staffCount}
+                            <div className="flex flex-col items-center justify-center gap-2">
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+                                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                Active site
                               </span>
-                              <span className="mt-1 text-xs font-semibold text-zinc-500">
-                                Assigned staff
+                              <span className="text-xs font-medium text-zinc-500">
+                                {staffCount} assigned staff
                               </span>
                             </div>
-                            <p className="text-xs text-zinc-500">
+                            <p className="inline-flex items-center rounded-full border border-zinc-200/80 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600">
                               {site.overtimeEnabled
                                 ? 'OT above 10h (max 2h)'
                                 : site.id === 'omnypark-office'

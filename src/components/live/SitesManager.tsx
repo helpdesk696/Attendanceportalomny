@@ -389,44 +389,69 @@ export function SitesManager({
               <div className={`h-[3px] w-full shrink-0 ${color.bar}`} aria-hidden="true" />
               <div className={`p-4 sm:p-5 flex-1 flex flex-col items-center justify-between gap-3 ${selected ? color.rowTint : ''}`}>
                 <div className="flex flex-col items-center gap-1.5 w-full">
-                  <div className="inline-flex items-center justify-center gap-2 max-w-full">
+                  <div className="inline-flex flex-wrap items-center justify-center gap-2 max-w-full">
                     <span
                       aria-hidden="true"
-                      className={`h-2 w-2 rounded-full shrink-0 ${color.dot}`}
+                      className={`h-2.5 w-2.5 rounded-full shrink-0 ${color.dot}`}
                     />
-                    <span className="text-sm sm:text-[15px] font-bold text-zinc-950 truncate">
+                    <span className="text-base sm:text-lg font-bold tracking-[-0.02em] text-zinc-950 truncate">
                       {site.name}
+                    </span>
+                    <span
+                      className={`inline-flex items-center justify-center rounded-full border min-w-[30px] h-[25px] px-2.5 num-strong text-xs leading-none ${color.softBg} ${color.softText} ${color.softBorder}`}
+                      title={`${rows.length} staff`}
+                    >
+                      {rows.length}
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500">
-                    {site.isActive ? getPolicyLabel(site, isAdmin) : 'Inactive'} ·{' '}
-                    <span className="num-strong text-zinc-700">{rows.length}</span> staff
+                    {site.isActive ? getPolicyLabel(site, isAdmin) : 'Inactive'}
                   </p>
                 </div>
 
-                <div className="w-full py-3 border-y border-zinc-200/70 flex flex-col items-center justify-center gap-1">
+                <div className="w-full py-3 border-y border-zinc-200/70 flex flex-col items-center justify-center gap-1.5">
                   <span className={`num-kpi text-[34px] sm:text-[38px] ${color.softText}`}>
                     {isToday ? activeCount : workedCount}
                   </span>
-                  <span className="text-[11px] font-semibold text-zinc-500">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        (isToday ? activeCount : workedCount) > 0
+                          ? 'bg-emerald-500'
+                          : 'bg-emerald-400/70'
+                      }`}
+                    />
                     {isToday ? 'Active now' : 'Worked shifts'}
                   </span>
                   {otMin > 0 && (
-                    <span className="num-strong text-xs text-emerald-700 mt-0.5">
+                    <span className="inline-flex items-center rounded-full border border-violet-200/90 bg-violet-50 px-2.5 py-0.5 num-strong text-[11px] text-violet-800 mt-0.5">
                       +{formatMinutes(otMin)} OT
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] num-strong">
-                  <span className={lateCount > 0 ? 'text-amber-700' : 'text-zinc-400 font-medium'}>
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] num-strong">
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2 py-0.5 ${
+                      lateCount > 0
+                        ? 'border-amber-200/90 bg-amber-50 text-amber-800'
+                        : 'border-zinc-200/80 bg-zinc-50 text-zinc-500 font-medium'
+                    }`}
+                  >
                     {lateCount} late
                   </span>
-                  <span className={absentCount > 0 ? 'text-red-700' : 'text-zinc-400 font-medium'}>
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2 py-0.5 ${
+                      absentCount > 0
+                        ? 'border-rose-200/90 bg-rose-50 text-rose-800'
+                        : 'border-zinc-200/80 bg-zinc-50 text-zinc-500 font-medium'
+                    }`}
+                  >
                     {absentCount} absent
                   </span>
                   {(sickCount > 0 || annualCount > 0) && (
-                    <span className="text-sky-700">
+                    <span className="inline-flex items-center rounded-full border border-sky-200/90 bg-sky-50 px-2 py-0.5 text-sky-800">
                       {sickCount}S · {annualCount}A
                     </span>
                   )}
