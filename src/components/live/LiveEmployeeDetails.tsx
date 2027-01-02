@@ -14,6 +14,7 @@ import {
 } from '../../lib/attendanceCalc';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { EmployeeRecord, ScheduleRecord, SiteRecord } from '../../types/attendance';
+import { SiteBadge } from '../common/SiteBadge';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -149,11 +150,15 @@ export function LiveEmployeeDetails({
           <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
             {employee.fullName}
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            <span className="font-mono text-xs text-zinc-700">{employee.username}</span> ·{' '}
-            {siteById[employee.primarySiteId]?.name ?? 'Site'}
-            {employee.isReliever ? ' · Reliever' : ''}
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
+            <span className="font-mono text-xs font-semibold text-zinc-700">
+              {employee.username}
+            </span>
+            <SiteBadge site={siteById[employee.primarySiteId]} compact />
+            {employee.isReliever && (
+              <span className="text-xs font-semibold text-zinc-600">· Reliever</span>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -219,7 +224,7 @@ export function LiveEmployeeDetails({
         ].map((stat) => (
           <div key={stat.label} className="px-5 py-5">
             <p className="text-xs font-medium text-zinc-500">{stat.label}</p>
-            <p className="mt-2.5 font-mono text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950 tabular-nums">
+            <p className="mt-2.5 num-kpi text-[28px] sm:text-[32px] text-zinc-950">
               {stat.value}
             </p>
             <p className="mt-1.5 text-[11px] text-zinc-500 tabular-nums">{stat.sub}</p>
@@ -244,13 +249,15 @@ export function LiveEmployeeDetails({
                 >
                   <span className="font-semibold text-zinc-900 w-9">{day}</span>
                   <span className={!row || row.isOff ? 'text-zinc-400' : 'text-zinc-700'}>
-                    {!row || row.isOff
-                      ? 'Weekly off'
-                      : row.siteId
-                        ? siteById[row.siteId]?.name ?? 'Site'
-                        : '—'}
+                    {!row || row.isOff ? (
+                      'Weekly off'
+                    ) : row.siteId ? (
+                      <SiteBadge site={siteById[row.siteId]} compact />
+                    ) : (
+                      '—'
+                    )}
                   </span>
-                  <span className="font-mono font-semibold text-zinc-900 tabular-nums">
+                  <span className="num-strong text-zinc-950">
                     {!row || row.isOff || !row.shiftStart || !row.shiftEnd
                       ? '—'
                       : `${row.shiftStart.slice(0, 5)}–${row.shiftEnd.slice(0, 5)}`}
@@ -283,24 +290,30 @@ export function LiveEmployeeDetails({
               <tbody className="divide-y divide-zinc-100">
                 {monthRows.map((row) => (
                   <tr key={row.dateKey} className="hover:bg-[#fafaf9] transition-colors">
-                    <td className="py-2.5 px-5 font-mono font-semibold text-zinc-900 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-5 num-strong text-zinc-950 whitespace-nowrap">
                       {row.dateKey}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700">
-                      {row.siteName}
-                      {row.source === 'deployment' && (
-                        <span className="ml-1.5 text-[10px] font-semibold text-emerald-700">
-                          Deployed
-                        </span>
-                      )}
+                    <td className="py-2.5 px-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <SiteBadge
+                          site={row.siteId ? siteById[row.siteId] : null}
+                          name={row.siteName}
+                          compact
+                        />
+                        {row.source === 'deployment' && (
+                          <span className="text-[10px] font-semibold text-emerald-700">
+                            Deployed
+                          </span>
+                        )}
+                      </div>
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-700 tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 num-strong text-zinc-800 whitespace-nowrap">
                       {formatDubaiTime(row.punchInAt)} / {formatDubaiTime(row.punchOutAt)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-zinc-950 tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
-                        <span className="ml-1 text-emerald-700 font-semibold">
+                        <span className="ml-1 text-emerald-700">
                           (+{formatMinutes(row.overtimeMinutes)})
                         </span>
                       )}

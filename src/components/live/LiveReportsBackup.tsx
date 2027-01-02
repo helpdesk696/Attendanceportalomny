@@ -30,6 +30,7 @@ import {
 import { supabase } from '../../lib/supabase';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { EmployeeRecord, ScheduleRecord, SiteRecord } from '../../types/attendance';
+import { SiteBadge } from '../common/SiteBadge';
 
 interface LiveReportsBackupProps {
   sites: SiteRecord[];
@@ -525,22 +526,24 @@ export function LiveReportsBackup({
                   <tr key={e.employeeId} className="hover:bg-[#fafaf9] transition-colors">
                     <td className="py-3 px-5">
                       <p className="font-semibold text-zinc-950">{e.employeeName}</p>
-                      <p className="text-[11px] text-zinc-500">{e.primarySiteName}</p>
+                      <div className="mt-1">
+                        <SiteBadge name={e.primarySiteName} compact />
+                      </div>
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{e.presentDays}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-amber-700">
+                    <td className="py-3 px-3 text-right num-strong text-zinc-900">{e.presentDays}</td>
+                    <td className="py-3 px-3 text-right num-strong text-amber-700">
                       {e.lateDays}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-red-700">
+                    <td className="py-3 px-3 text-right num-strong text-red-700">
                       {e.absentDays + e.missingOutDays}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{e.sickLeaveDays}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{e.annualLeaveDays}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{e.manualEntries}</td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-3 text-right num-strong text-sky-700">{e.sickLeaveDays}</td>
+                    <td className="py-3 px-3 text-right num-strong text-sky-700">{e.annualLeaveDays}</td>
+                    <td className="py-3 px-3 text-right num-strong text-zinc-700">{e.manualEntries}</td>
+                    <td className="py-3 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
                       {formatHoursDecimal(e.workedMinutes)}h
                     </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-5 text-right num-strong text-emerald-700 whitespace-nowrap">
                       {e.overtimeMinutes > 0 ? `${formatHoursDecimal(e.overtimeMinutes)}h` : '0.00h'}
                     </td>
                   </tr>
@@ -567,21 +570,23 @@ export function LiveReportsBackup({
               <tbody className="divide-y divide-zinc-100">
                 {siteSummaries.map((s) => (
                   <tr key={s.siteId} className="hover:bg-[#fafaf9] transition-colors">
-                    <td className="py-3 px-5 font-semibold text-zinc-950">{s.siteName}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{s.workedShifts}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-amber-700">
+                    <td className="py-3 px-5">
+                      <SiteBadge site={siteById[s.siteId]} name={s.siteName} />
+                    </td>
+                    <td className="py-3 px-3 text-right num-strong text-zinc-950">{s.workedShifts}</td>
+                    <td className="py-3 px-3 text-right num-strong text-amber-700">
                       {s.lateShifts}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-red-700">
+                    <td className="py-3 px-3 text-right num-strong text-red-700">
                       {s.absentShifts}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{s.sickLeaveDays}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{s.annualLeaveDays}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{s.manualEntries}</td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-3 text-right num-strong text-sky-700">{s.sickLeaveDays}</td>
+                    <td className="py-3 px-3 text-right num-strong text-sky-700">{s.annualLeaveDays}</td>
+                    <td className="py-3 px-3 text-right num-strong text-zinc-700">{s.manualEntries}</td>
+                    <td className="py-3 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
                       {formatHoursDecimal(s.workedMinutes)}h
                     </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-5 text-right num-strong text-emerald-700 whitespace-nowrap">
                       {s.overtimeMinutes > 0 ? `${formatHoursDecimal(s.overtimeMinutes)}h` : '0.00h'}
                     </td>
                   </tr>
@@ -605,20 +610,26 @@ export function LiveReportsBackup({
               <tbody className="divide-y divide-zinc-100">
                 {detailRows.slice(0, 250).map((r) => (
                   <tr key={`${r.dateKey}-${r.employee.id}`} className="hover:bg-[#fafaf9] transition-colors">
-                    <td className="py-2.5 px-5 font-mono text-zinc-700 whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-5 num-strong text-zinc-900 whitespace-nowrap">
                       {r.dateKey}
                     </td>
                     <td className="py-2.5 px-3 font-medium text-zinc-950">
                       {r.employee.fullName}
                     </td>
-                    <td className="py-2.5 px-3 text-zinc-700">{r.siteName}</td>
-                    <td className="py-2.5 px-3 font-mono text-zinc-700 tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3">
+                      <SiteBadge
+                        site={r.siteId ? siteById[r.siteId] : null}
+                        name={r.siteName}
+                        compact
+                      />
+                    </td>
+                    <td className="py-2.5 px-3 num-strong text-zinc-800 whitespace-nowrap">
                       {formatDubaiTime(r.punchInAt)} / {formatDubaiTime(r.punchOutAt)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-zinc-950 tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right num-strong text-zinc-950 whitespace-nowrap">
                       {r.workedMinutes > 0 ? formatMinutes(r.workedMinutes) : '—'}
                       {r.overtimeMinutes > 0 && (
-                        <span className="ml-1 text-emerald-700 font-semibold">
+                        <span className="ml-1 text-emerald-700">
                           (+{formatMinutes(r.overtimeMinutes)})
                         </span>
                       )}

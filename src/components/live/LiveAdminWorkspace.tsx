@@ -32,6 +32,7 @@ import {
   LEGAL_TRADEMARK_NOTICE,
   ROLE_LABELS,
 } from '../../lib/config';
+import { getSiteColor } from '../../lib/siteColors';
 import { supabase } from '../../lib/supabase';
 import type {
   EmployeeRecord,
@@ -40,6 +41,7 @@ import type {
   SiteRecord,
   UserRole,
 } from '../../types/attendance';
+import { SiteBadge } from '../common/SiteBadge';
 import { AccountsManager } from './AccountsManager';
 import { PWAInstallButton } from '../common/PWAInstallButton';
 import { DeploymentsManager } from './DeploymentsManager';
@@ -347,6 +349,8 @@ export function LiveAdminWorkspace() {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
         {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
           const Icon = item.icon;
+          const label =
+            item.id === 'sites' ? (isAdmin ? 'Sites & GPS' : 'Sites') : item.label;
           const active =
             section === item.id ||
             (item.id === 'employees' && section === 'employee-details');
@@ -365,7 +369,7 @@ export function LiveAdminWorkspace() {
                 className={`h-4 w-4 shrink-0 ${active ? 'text-emerald-400' : 'text-zinc-400'}`}
                 aria-hidden="true"
               />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{label}</span>
             </button>
           );
         })}
@@ -391,7 +395,11 @@ export function LiveAdminWorkspace() {
   );
 
   const currentSectionLabel =
-    NAV_ITEMS.find((n) => n.id === section)?.label ?? 'Employee details';
+    section === 'sites'
+      ? isAdmin
+        ? 'Sites & GPS'
+        : 'Sites'
+      : NAV_ITEMS.find((n) => n.id === section)?.label ?? 'Employee details';
 
   return (
     <div className="min-h-screen bg-[#f7f7f5] flex">
@@ -459,9 +467,9 @@ export function LiveAdminWorkspace() {
                 <span>Manual entry</span>
               </button>
             )}
-            <span className="hidden md:inline font-mono text-xs font-semibold text-zinc-600 tabular-nums whitespace-nowrap shrink-0 pl-1">
+            <span className="hidden md:inline num-strong text-xs text-zinc-800 whitespace-nowrap shrink-0 pl-1">
               {time}
-              <span className="text-zinc-400 font-medium"> · Asia/Dubai</span>
+              <span className="font-sans text-zinc-400 font-medium"> · Asia/Dubai</span>
             </span>
           </div>
         </header>
@@ -506,7 +514,7 @@ export function LiveAdminWorkspace() {
                     <div>
                       <h2 className="text-2xl font-bold tracking-[-0.025em] text-zinc-950">
                         Employees{' '}
-                        <span className="font-mono text-lg font-medium text-zinc-400">
+                        <span className="num-kpi text-xl text-zinc-400">
                           {employees.length}
                         </span>
                       </h2>
@@ -554,8 +562,8 @@ export function LiveAdminWorkspace() {
                               <td className="py-3.5 px-4 font-mono text-xs text-zinc-500">
                                 {emp.username}
                               </td>
-                              <td className="py-3.5 px-4 text-zinc-700">
-                                {siteById[emp.primarySiteId]?.name ?? '—'}
+                              <td className="py-3.5 px-4">
+                                <SiteBadge site={siteById[emp.primarySiteId]} compact />
                               </td>
                               {isAdmin && (
                                 <td className="py-3.5 px-4 text-xs font-semibold">
@@ -634,14 +642,22 @@ export function LiveAdminWorkspace() {
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {sites
                       .filter((s) => s.isActive)
-                      .map((site) => (
-                        <LiveQrCard
-                          key={site.id}
-                          siteId={site.id}
-                          siteName={site.name}
-                          compact
-                        />
-                      ))}
+                      .map((site) => {
+                        const color = getSiteColor(site);
+                        return (
+                          <div key={site.id} className="space-y-2">
+                            <div
+                              className={`h-[3px] w-full rounded-full ${color.bar}`}
+                              aria-hidden="true"
+                            />
+                            <LiveQrCard
+                              siteId={site.id}
+                              siteName={site.name}
+                              compact
+                            />
+                          </div>
+                        );
+                      })}
                   </div>
                 </div>
               )}

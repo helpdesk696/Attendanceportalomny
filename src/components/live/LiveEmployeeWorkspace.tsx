@@ -267,13 +267,13 @@ export function LiveEmployeeWorkspace() {
                 <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 divide-x divide-white/10">
                   <div className="pr-4">
                     <p className="text-[11px] text-zinc-400">Punch in</p>
-                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
+                    <p className="mt-1.5 num-clock text-[28px] text-white">
                       {formatDubaiTime(todayLatest?.punch_in_at ?? null)}
                     </p>
                   </div>
                   <div className="pl-4">
                     <p className="text-[11px] text-zinc-400">Punch out</p>
-                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
+                    <p className="mt-1.5 num-clock text-[28px] text-white">
                       {formatDubaiTime(todayLatest?.punch_out_at ?? null)}
                     </p>
                   </div>

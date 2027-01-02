@@ -14,8 +14,10 @@ import {
   type DbLeaveRow,
   type DbLeaveTypeRef,
 } from '../../lib/attendanceCalc';
+import { getSiteColor } from '../../lib/siteColors';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { EmployeeRecord, ScheduleRecord, SiteRecord } from '../../types/attendance';
+import { SiteBadge } from '../common/SiteBadge';
 
 type QuickFilter =
   | 'all'
@@ -219,7 +221,7 @@ export function LiveTodayDashboard({
             {isToday ? 'Live attendance' : 'Attendance history'}
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            <span className="font-mono text-xs font-semibold text-zinc-900 tabular-nums">
+            <span className="num-strong text-xs text-zinc-900">
               {selectedDate}
             </span>{' '}
             · Asia/Dubai — active, late, overtime, absent, and leave status across all sites.
@@ -262,7 +264,7 @@ export function LiveTodayDashboard({
               onChange={(e) => {
                 if (e.target.value) setSelectedDate(e.target.value);
               }}
-              className="ui-input-sm pl-9 pr-3 font-mono font-semibold text-zinc-800"
+              className="ui-input-sm pl-9 pr-3 num-strong text-xs text-zinc-900"
             />
           </div>
           <select
@@ -334,7 +336,7 @@ export function LiveTodayDashboard({
                 {card.label}
               </p>
               <p
-                className={`mt-2.5 font-mono text-3xl font-bold tracking-[-0.03em] tabular-nums ${
+                className={`mt-2.5 num-kpi text-[32px] sm:text-[36px] ${
                   active ? 'text-white' : 'text-zinc-950'
                 }`}
               >
@@ -370,8 +372,8 @@ export function LiveTodayDashboard({
               >
                 {chip.label}
                 <span
-                  className={`ml-1.5 font-mono tabular-nums ${
-                    active ? 'text-zinc-400' : 'text-zinc-400'
+                  className={`ml-1.5 num-strong ${
+                    active ? 'text-emerald-300' : 'text-zinc-500'
                   }`}
                 >
                   {chip.count}
@@ -425,17 +427,27 @@ export function LiveTodayDashboard({
               (r) => r.status === 'leave' && r.leaveTypeCode === 'annual'
             ).length;
 
+            const siteColor =
+              group.key === '__off__'
+                ? getSiteColor(null)
+                : getSiteColor(siteById[group.key] ?? group.name);
+
             return (
               <section key={group.key} className="ui-panel">
+                <div className={`h-[3px] w-full ${siteColor.bar}`} aria-hidden="true" />
                 <div className="flex flex-col gap-2 px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80 sm:flex-row sm:items-center sm:justify-between">
-                  <h3 className="text-sm font-bold text-zinc-950">
-                    {group.name}
-                    <span className="ml-2 font-mono text-xs font-medium text-zinc-400 tabular-nums">
+                  <div className="flex items-center gap-2.5">
+                    {group.key === '__off__' ? (
+                      <h3 className="text-sm font-bold text-zinc-700">{group.name}</h3>
+                    ) : (
+                      <SiteBadge site={siteById[group.key]} name={group.name} />
+                    )}
+                    <span className="num-strong text-xs text-zinc-500">
                       {group.rows.length}
                     </span>
-                  </h3>
+                  </div>
                   {group.key !== '__off__' && (
-                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs num-strong">
                       <span className="text-emerald-700">
                         {isToday ? `${siteActive} active` : `${sitePresent} worked`}
                       </span>
@@ -446,10 +458,10 @@ export function LiveTodayDashboard({
                         <span className="text-red-700">{siteAbsent} absent</span>
                       )}
                       {siteSick > 0 && (
-                        <span className="text-zinc-600">{siteSick} sick</span>
+                        <span className="text-sky-700">{siteSick} sick</span>
                       )}
                       {siteAnnual > 0 && (
-                        <span className="text-zinc-600">{siteAnnual} annual</span>
+                        <span className="text-sky-700">{siteAnnual} annual</span>
                       )}
                       {siteOtMin > 0 && (
                         <span className="text-zinc-950">
@@ -496,12 +508,12 @@ export function LiveTodayDashboard({
 
                       <div className="flex flex-wrap items-center gap-3 shrink-0 text-xs">
                         {row.workedMinutes > 0 && (
-                          <span className="font-mono font-semibold text-zinc-900 tabular-nums">
+                          <span className="num-strong text-zinc-950">
                             {formatMinutes(row.workedMinutes)}
                           </span>
                         )}
                         {row.overtimeMinutes > 0 && (
-                          <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                          <span className="num-strong text-emerald-700">
                             +{formatMinutes(row.overtimeMinutes)} OT
                           </span>
                         )}
@@ -585,19 +597,23 @@ export function LiveTodayDashboard({
                       </button>
                     </td>
                     <td className="py-3 px-4">
-                      <p className="text-zinc-800 font-medium">
-                        {row.siteName}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <SiteBadge
+                          site={row.siteId ? siteById[row.siteId] : null}
+                          name={row.siteName}
+                          compact
+                        />
                         {row.source === 'deployment' && (
-                          <span className="ml-2 text-[11px] font-semibold text-emerald-700">
+                          <span className="text-[11px] font-semibold text-emerald-700">
                             Deployed
                           </span>
                         )}
-                      </p>
-                      <p className="font-mono text-[11px] text-zinc-500 tabular-nums">
+                      </div>
+                      <p className="num-strong text-[11px] text-zinc-500 mt-1">
                         {row.shiftLabel}
                       </p>
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs text-zinc-800 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 num-strong text-xs text-zinc-900 whitespace-nowrap">
                       {formatDubaiTime(row.punchInAt)} / {formatDubaiTime(row.punchOutAt)}
                       {isRowActive(row) && isToday && (
                         <span className="block text-[11px] font-sans font-semibold text-emerald-700">
@@ -605,10 +621,10 @@ export function LiveTodayDashboard({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-xs text-zinc-950 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-right num-strong text-xs text-zinc-950 whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
-                        <span className="block text-[11px] font-semibold text-emerald-700">
+                        <span className="block text-[11px] text-emerald-700">
                           +{formatMinutes(row.overtimeMinutes)} OT
                         </span>
                       )}

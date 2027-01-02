@@ -104,6 +104,28 @@
   .ui-segmented-idle {
     @apply text-zinc-600 hover:text-zinc-950;
   }
+  .num-kpi {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .num-strong {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .num-clock {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
 }
 
 /* Subtle architectural drafting grid for dark focal surfaces */
@@ -116,7 +138,7 @@
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .logo-crisp {

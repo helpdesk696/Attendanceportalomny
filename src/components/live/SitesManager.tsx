@@ -13,9 +13,11 @@ import {
   type DbLeaveRow,
   type DbLeaveTypeRef,
 } from '../../lib/attendanceCalc';
+import { getSiteColor } from '../../lib/siteColors';
 import { supabase } from '../../lib/supabase';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { EmployeeRecord, ScheduleRecord, SiteRecord } from '../../types/attendance';
+import { SiteBadge } from '../common/SiteBadge';
 
 interface SitesManagerProps {
   sites: SiteRecord[];
@@ -37,6 +39,12 @@ function slugify(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+function getPolicyLabel(site: SiteRecord, isAdmin: boolean): string {
+  if (site.overtimeEnabled) return 'OT above 10h (max 2h)';
+  if (site.isManualAllowed) return isAdmin ? 'QR + manual visits' : 'Manual visits enabled';
+  return isAdmin ? 'Standard QR + GPS' : 'Standard shift';
 }
 
 export function SitesManager({
@@ -106,9 +114,43 @@ export function SitesManager({
     todayKey,
   ]);
 
+  const siteSummaries = useMemo(() => {
+    return sites.map((site) => {
+      const rows = resolvedAllForDate.filter((r) => r.siteId === site.id);
+      const activeCount = rows.filter((r) => Boolean(r.punchInAt && !r.punchOutAt)).length;
+      const workedCount = rows.filter((r) =>
+        ['present', 'late', 'half_day'].includes(r.status)
+      ).length;
+      const lateCount = rows.filter((r) => r.isLate).length;
+      const absentCount = rows.filter((r) =>
+        ['absent', 'missing_punch_out'].includes(r.status)
+      ).length;
+      const sickCount = rows.filter(
+        (r) => r.status === 'leave' && r.leaveTypeCode === 'sick'
+      ).length;
+      const annualCount = rows.filter(
+        (r) => r.status === 'leave' && r.leaveTypeCode === 'annual'
+      ).length;
+      const otMin = rows.reduce((s, r) => s + r.overtimeMinutes, 0);
+      return {
+        site,
+        rows,
+        activeCount,
+        workedCount,
+        lateCount,
+        absentCount,
+        sickCount,
+        annualCount,
+        otMin,
+        color: getSiteColor(site),
+      };
+    });
+  }, [resolvedAllForDate, sites]);
+
   const activeSiteId =
     sites.find((s) => s.id === selectedSiteId)?.id ?? sites[0]?.id ?? '';
   const selectedSite = sites.find((s) => s.id === activeSiteId) ?? null;
+  const selectedSiteColor = getSiteColor(selectedSite);
   const selectedSiteRows = resolvedAllForDate.filter((r) => r.siteId === activeSiteId);
   const isToday = rosterDate === todayKey;
 
@@ -248,10 +290,12 @@ export function SitesManager({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
-            Sites &amp; GPS
+            {isAdmin ? 'Sites & GPS' : 'Sites'}
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Manage site coordinates, allowed punch radius, and live or past employee rosters.
+            {isAdmin
+              ? 'Manage site coordinates, allowed punch radius, and live or past employee rosters.'
+              : 'Site overview, daily attendance totals, shift policies, and employee rosters.'}
           </p>
         </div>
         {isAdmin && (
@@ -280,7 +324,7 @@ export function SitesManager({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs font-medium text-zinc-500">
-          Select a site row to inspect its employees, active punches, late arrivals, and overtime.
+          Select a site to inspect its assigned employees, active punches, late arrivals, leave, and overtime.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <div className="ui-segmented">
@@ -318,125 +362,177 @@ export function SitesManager({
               onChange={(e) => {
                 if (e.target.value) setRosterDate(e.target.value);
               }}
-              className="ui-input-sm pl-8 pr-2.5 font-mono font-semibold text-zinc-800"
+              className="ui-input-sm pl-8 pr-2.5 num-strong text-xs text-zinc-900"
             />
           </div>
         </div>
       </div>
 
-      <div className="ui-panel">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="ui-table-head">
-              <tr>
-                <th className="py-3 px-6">Site name</th>
-                <th className="py-3 px-4">Active / Late / OT</th>
-                <th className="py-3 px-4">GPS location</th>
-                <th className="py-3 px-4 text-right">Radius</th>
-                <th className="py-3 px-4">Policy</th>
-                {isAdmin && <th className="py-3 px-6 text-right">Edit</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100">
-              {sites.map((site) => {
-                const siteRows = resolvedAllForDate.filter((r) => r.siteId === site.id);
-                const activeCount = siteRows.filter((r) =>
-                  Boolean(r.punchInAt && !r.punchOutAt)
-                ).length;
-                const workedCount = siteRows.filter((r) =>
-                  ['present', 'late', 'half_day'].includes(r.status)
-                ).length;
-                const lateCount = siteRows.filter((r) => r.isLate).length;
-                const absentCount = siteRows.filter((r) =>
-                  ['absent', 'missing_punch_out'].includes(r.status)
-                ).length;
-                const sickCount = siteRows.filter(
-                  (r) => r.status === 'leave' && r.leaveTypeCode === 'sick'
-                ).length;
-                const annualCount = siteRows.filter(
-                  (r) => r.status === 'leave' && r.leaveTypeCode === 'annual'
-                ).length;
-                const otMin = siteRows.reduce((s, r) => s + r.overtimeMinutes, 0);
-                const selected = site.id === activeSiteId;
+      {/* Executive color-coded site selector cards (HR & Admin) */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {siteSummaries.map((item) => {
+          const { site, rows, activeCount, workedCount, lateCount, absentCount, sickCount, annualCount, otMin, color } = item;
+          const selected = site.id === activeSiteId;
 
-                return (
-                  <tr
-                    key={site.id}
-                    onClick={() => setSelectedSiteId(site.id)}
-                    className={`cursor-pointer transition-colors ${
-                      selected ? 'bg-[#f4f4f2]' : 'hover:bg-[#fafaf9]'
-                    }`}
-                  >
-                    <td className="py-3.5 px-6 font-semibold text-zinc-950">
-                      <span className="inline-flex items-center gap-2">
+          return (
+            <button
+              key={site.id}
+              type="button"
+              onClick={() => setSelectedSiteId(site.id)}
+              className={`group text-left rounded-xl border bg-white overflow-hidden transition-[border-color,background-color] duration-150 cursor-pointer flex flex-col ${
+                selected
+                  ? 'border-zinc-950 ring-1 ring-zinc-950/10'
+                  : 'border-zinc-200/90 hover:border-zinc-400'
+              }`}
+            >
+              <div className={`h-[3px] w-full ${color.bar}`} aria-hidden="true" />
+              <div className={`p-4 flex-1 flex flex-col justify-between gap-3 ${selected ? color.rowTint : ''}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 rounded-full shrink-0 ${color.dot}`}
+                      />
+                      <span className="text-sm font-bold text-zinc-950 truncate">
                         {site.name}
-                        {!site.isActive && (
-                          <span className="text-xs font-medium text-zinc-400">
-                            (Inactive)
-                          </span>
-                        )}
                       </span>
-                      <span className="block text-[11px] font-normal text-zinc-500 mt-0.5 tabular-nums">
-                        {siteRows.length} staff on {rosterDate}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-xs tabular-nums">
-                      <div className="whitespace-nowrap">
-                        <span className="font-semibold text-emerald-700">
-                          {isToday ? `${activeCount} active` : `${workedCount} worked`}
-                        </span>
-                        <span className="mx-1.5 text-zinc-300">·</span>
-                        <span
-                          className={
-                            lateCount > 0 ? 'font-semibold text-amber-700' : 'text-zinc-500'
-                          }
-                        >
-                          {lateCount} late
-                        </span>
-                        {otMin > 0 && (
-                          <>
-                            <span className="mx-1.5 text-zinc-300">·</span>
-                            <span className="font-semibold text-zinc-950">
-                              OT {formatMinutes(otMin)}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                      {(absentCount > 0 || sickCount > 0 || annualCount > 0) && (
-                        <div className="mt-0.5 text-[11px] text-zinc-500 whitespace-nowrap">
-                          {absentCount > 0 && (
-                            <span className="font-semibold text-red-700 mr-2">
-                              {absentCount} absent
+                    </div>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {site.isActive ? getPolicyLabel(site, isAdmin) : 'Inactive'}
+                    </p>
+                  </div>
+                  <span className="num-strong text-xs text-zinc-500 shrink-0">
+                    {rows.length}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-zinc-200/70">
+                  <div>
+                    <span className={`num-kpi text-[30px] ${color.softText}`}>
+                      {isToday ? activeCount : workedCount}
+                    </span>
+                    <span className="ml-1.5 text-[11px] font-semibold text-zinc-500">
+                      {isToday ? 'active' : 'worked'}
+                    </span>
+                  </div>
+                  {otMin > 0 && (
+                    <span className="num-strong text-xs text-emerald-700">
+                      +{formatMinutes(otMin)} OT
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] num-strong">
+                  <span className={lateCount > 0 ? 'text-amber-700' : 'text-zinc-400 font-medium'}>
+                    {lateCount} late
+                  </span>
+                  <span className={absentCount > 0 ? 'text-red-700' : 'text-zinc-400 font-medium'}>
+                    {absentCount} absent
+                  </span>
+                  {(sickCount > 0 || annualCount > 0) && (
+                    <span className="text-sky-700">
+                      {sickCount}S · {annualCount}A
+                    </span>
+                  )}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Admin-only GPS configuration table */}
+      {isAdmin && (
+        <div className="ui-panel">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="ui-table-head">
+                <tr>
+                  <th className="py-3 px-6">Site name</th>
+                  <th className="py-3 px-4">Active / Late / OT</th>
+                  <th className="py-3 px-4">GPS location</th>
+                  <th className="py-3 px-4 text-right">Radius</th>
+                  <th className="py-3 px-4">Policy</th>
+                  <th className="py-3 px-6 text-right">Edit</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {siteSummaries.map(({ site, rows, activeCount, workedCount, lateCount, absentCount, sickCount, annualCount, otMin, color }) => {
+                  const selected = site.id === activeSiteId;
+
+                  return (
+                    <tr
+                      key={site.id}
+                      onClick={() => setSelectedSiteId(site.id)}
+                      className={`cursor-pointer transition-colors ${
+                        selected ? color.rowTint : 'hover:bg-[#fafaf9]'
+                      }`}
+                    >
+                      <td className="py-3.5 px-6 font-semibold text-zinc-950">
+                        <div className="flex items-center gap-2">
+                          <SiteBadge site={site} compact />
+                          {!site.isActive && (
+                            <span className="text-xs font-medium text-zinc-400">
+                              (Inactive)
                             </span>
                           )}
-                          {sickCount > 0 && (
-                            <span className="mr-2">{sickCount} sick</span>
-                          )}
-                          {annualCount > 0 && <span>{annualCount} annual</span>}
                         </div>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 text-xs">
-                      {site.latitude != null && site.longitude != null ? (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-zinc-800 tabular-nums">
-                          <MapPin className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                          {site.latitude.toFixed(5)}, {site.longitude.toFixed(5)}
+                        <span className="block text-[11px] font-normal text-zinc-500 mt-1 tabular-nums">
+                          <span className="num-strong text-zinc-700">{rows.length}</span> staff on{' '}
+                          <span className="num-strong text-zinc-700">{rosterDate}</span>
                         </span>
-                      ) : (
-                        <span className="font-semibold text-amber-700">GPS needed</span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 text-right font-mono font-semibold text-zinc-950 tabular-nums">
-                      {site.radiusMeters} m
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-zinc-600">
-                      {site.overtimeEnabled
-                        ? 'OT above 10h (max 2h)'
-                        : site.isManualAllowed
-                          ? 'QR + manual visits'
-                          : 'Standard QR + GPS'}
-                    </td>
-                    {isAdmin && (
+                      </td>
+                      <td className="py-3.5 px-4 text-xs">
+                        <div className="whitespace-nowrap num-strong">
+                          <span className="text-emerald-700">
+                            {isToday ? `${activeCount} active` : `${workedCount} worked`}
+                          </span>
+                          <span className="mx-1.5 text-zinc-300 font-normal">·</span>
+                          <span className={lateCount > 0 ? 'text-amber-700' : 'text-zinc-500 font-medium'}>
+                            {lateCount} late
+                          </span>
+                          {otMin > 0 && (
+                            <>
+                              <span className="mx-1.5 text-zinc-300 font-normal">·</span>
+                              <span className="text-zinc-950">
+                                OT {formatMinutes(otMin)}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        {(absentCount > 0 || sickCount > 0 || annualCount > 0) && (
+                          <div className="mt-0.5 text-[11px] text-zinc-500 whitespace-nowrap num-strong">
+                            {absentCount > 0 && (
+                              <span className="text-red-700 mr-2">
+                                {absentCount} absent
+                              </span>
+                            )}
+                            {sickCount > 0 && (
+                              <span className="text-sky-700 mr-2">{sickCount} sick</span>
+                            )}
+                            {annualCount > 0 && (
+                              <span className="text-sky-700">{annualCount} annual</span>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-xs">
+                        {site.latitude != null && site.longitude != null ? (
+                          <span className="inline-flex items-center gap-1.5 num-strong text-zinc-800">
+                            <MapPin className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                            {site.latitude.toFixed(5)}, {site.longitude.toFixed(5)}
+                          </span>
+                        ) : (
+                          <span className="font-semibold text-amber-700">GPS needed</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-right num-strong text-xs text-zinc-950">
+                        {site.radiusMeters} m
+                      </td>
+                      <td className="py-3.5 px-4 text-xs text-zinc-600">
+                        {getPolicyLabel(site, true)}
+                      </td>
                       <td
                         className="py-3.5 px-6 text-right"
                         onClick={(e) => e.stopPropagation()}
@@ -449,27 +545,29 @@ export function SitesManager({
                           Set GPS / edit
                         </button>
                       </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
+      {/* Selected Site Roster (HR & Admin) */}
       {selectedSite && (
         <section className="ui-panel">
+          <div className={`h-[3px] w-full ${selectedSiteColor.bar}`} aria-hidden="true" />
           <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-sm font-bold text-zinc-950">
-              {selectedSite.name}
-              <span className="mx-2 font-normal text-zinc-300">·</span>
-              <span className="font-mono text-xs font-medium text-zinc-600 tabular-nums">
-                {rosterDate} ({selectedSiteRows.length})
+            <div className="flex flex-wrap items-center gap-2.5">
+              <SiteBadge site={selectedSite} />
+              <span className="num-strong text-xs text-zinc-600">
+                {rosterDate} ({selectedSiteRows.length} staff)
               </span>
-            </h3>
+            </div>
             <span className="text-xs text-zinc-500">
-              {isToday ? 'Live status · Asia/Dubai' : 'Historical record · Asia/Dubai'}
+              {getPolicyLabel(selectedSite, isAdmin)} ·{' '}
+              {isToday ? 'Live status' : 'Historical record'} · Asia/Dubai
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -495,10 +593,10 @@ export function SitesManager({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 font-mono text-zinc-600 tabular-nums">
+                    <td className="py-3 px-4 num-strong text-zinc-600">
                       {row.shiftLabel}
                     </td>
-                    <td className="py-3 px-4 font-mono text-zinc-800 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 num-strong text-zinc-900 whitespace-nowrap">
                       {formatDubaiTime(row.punchInAt)} / {formatDubaiTime(row.punchOutAt)}
                       {row.punchInAt && !row.punchOutAt && isToday && (
                         <span className="block font-sans text-[11px] font-semibold text-emerald-700">
@@ -506,10 +604,10 @@ export function SitesManager({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-zinc-950 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-right num-strong text-zinc-950 whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
-                        <span className="block text-[11px] font-semibold text-emerald-700">
+                        <span className="block text-[11px] text-emerald-700">
                           +{formatMinutes(row.overtimeMinutes)} OT
                         </span>
                       )}
@@ -545,7 +643,7 @@ export function SitesManager({
         </section>
       )}
 
-      {(editing || creating) && (
+      {isAdmin && (editing || creating) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 backdrop-blur-[2px] p-4 backdrop-enter">
           <div className="w-full max-w-md rounded-2xl border border-zinc-200/90 bg-white p-6 modal-enter">
             <div className="flex items-center justify-between gap-4">
@@ -606,7 +704,7 @@ export function SitesManager({
                       value={latitude}
                       onChange={(e) => setLatitude(e.target.value)}
                       placeholder="25.000000"
-                      className="ui-input-sm mt-1 w-full font-mono tabular-nums"
+                      className="ui-input-sm mt-1 w-full num-strong"
                     />
                   </div>
                   <div>
@@ -619,7 +717,7 @@ export function SitesManager({
                       value={longitude}
                       onChange={(e) => setLongitude(e.target.value)}
                       placeholder="55.000000"
-                      className="ui-input-sm mt-1 w-full font-mono tabular-nums"
+                      className="ui-input-sm mt-1 w-full num-strong"
                     />
                   </div>
                 </div>
@@ -639,7 +737,7 @@ export function SitesManager({
                   max={10000}
                   value={radiusMeters}
                   onChange={(e) => setRadiusMeters(e.target.value)}
-                  className="ui-input mt-1.5 font-mono tabular-nums"
+                  className="ui-input mt-1.5 num-strong"
                 />
               </div>
 

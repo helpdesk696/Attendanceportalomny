@@ -76,7 +76,7 @@ export function LoginScreen({ onOpenPreview }: LoginScreenProps) {
                 <span>Local time</span>
                 <span className="font-mono text-[11px] text-zinc-500">{APP_TIMEZONE}</span>
               </div>
-              <p className="mt-2 font-mono text-3xl font-bold tracking-[-0.02em] tabular-nums text-white">
+              <p className="mt-2 num-clock text-[34px] text-white">
                 {time}
               </p>
               <p className="mt-1.5 text-xs text-zinc-500 tracking-[0.01em]">{date}</p>

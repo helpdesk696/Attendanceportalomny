@@ -139,7 +139,7 @@ export function LiveBranchWorkspace() {
           </h1>
 
           <div className="mt-8 pt-7 border-t border-white/10">
-            <p className="font-mono text-4xl sm:text-6xl font-bold tabular-nums tracking-[-0.03em] text-white">
+            <p className="num-clock text-5xl sm:text-[64px] text-white">
               {time}
             </p>
             <p className="mt-2.5 text-sm text-zinc-400 tracking-[0.01em]">
