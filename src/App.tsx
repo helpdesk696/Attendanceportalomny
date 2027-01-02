@@ -11,7 +11,14 @@ import { EmployeeAppView } from './components/previews/EmployeeAppView';
 import { RolePreview } from './components/RolePreview';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { OfflineIndicator } from './components/common/OfflineIndicator';
-import { APP_NAME, APP_TIMEZONE, BUILD_PHASES, COMPANY_LOGO_PATH } from './lib/config';
+import {
+  APP_NAME,
+  APP_TIMEZONE,
+  BUILD_PHASES,
+  COMPANY_LOGO_PATH,
+  LEGAL_COPYRIGHT_SHORT,
+  LEGAL_TRADEMARK_NOTICE,
+} from './lib/config';
 import { isSupabaseConfigured } from './lib/supabase';
 
 type PreviewView = 'admin' | 'employee' | 'branch' | 'login' | 'setup';
@@ -185,9 +192,9 @@ function PreviewShell() {
       </main>
 
       <footer className="border-t border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 sm:px-6 lg:px-8 py-4 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>Omnypark Management Services LLC · Attendance System</span>
-          <span>Live Supabase login activates once public keys are added</span>
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-1 px-4 sm:px-6 lg:px-8 py-4 text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+          <span>{LEGAL_COPYRIGHT_SHORT}</span>
+          <span>{LEGAL_TRADEMARK_NOTICE}</span>
         </div>
       </footer>
     </div>

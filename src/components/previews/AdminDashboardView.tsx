@@ -30,8 +30,10 @@ import {
   getSiteName,
 } from '../../data/seedCatalog';
 import { COMPANY_LOGO_PATH, DEFAULT_CALCULATION_RULES } from '../../lib/config';
+import { getSiteColor } from '../../lib/siteColors';
 import { formatDubaiDateKey } from '../../lib/time';
 import { useDubaiClock } from '../../hooks/useDubaiClock';
+import { SiteBadge } from '../common/SiteBadge';
 
 type AdminSection =
   | 'today'
@@ -347,8 +349,8 @@ export function AdminDashboardView() {
             </div>
 
             <div className="flex items-center gap-4 shrink-0">
-              <span className="hidden sm:inline font-mono text-xs font-semibold text-zinc-600 tabular-nums">
-                {time} · Asia/Dubai
+              <span className="hidden sm:inline num-strong text-xs text-zinc-800">
+                {time} <span className="font-sans font-medium text-zinc-400">· Asia/Dubai</span>
               </span>
               {rolePerspective === 'hr' && (
                 <span className="text-xs font-semibold text-zinc-500 whitespace-nowrap">
@@ -432,7 +434,7 @@ export function AdminDashboardView() {
                           <p className="text-xs font-medium text-zinc-500">{kpi.label}</p>
                           <Icon className="h-4 w-4 text-zinc-400 shrink-0" aria-hidden="true" />
                         </div>
-                        <p className="mt-3 font-mono text-3xl font-bold tracking-tight text-zinc-950 tabular-nums">
+                        <p className="mt-3 num-kpi text-[32px] text-zinc-950">
                           {kpi.value}
                         </p>
                         <p className="mt-1.5 text-xs text-zinc-500">{kpi.note}</p>
@@ -459,7 +461,9 @@ export function AdminDashboardView() {
                         <tr>
                           <th className="py-3 px-6">Site</th>
                           <th className="py-3 px-4 text-right">Assigned staff</th>
-                          <th className="py-3 px-4 text-right">Radius</th>
+                          {rolePerspective === 'admin' && (
+                            <th className="py-3 px-4 text-right">Radius</th>
+                          )}
                           <th className="py-3 px-4">Attendance mode</th>
                           <th className="py-3 px-6 text-right">Overtime policy</th>
                         </tr>
@@ -476,28 +480,26 @@ export function AdminDashboardView() {
                               className="hover:bg-zinc-50 transition-colors"
                             >
                               <td className="py-4 px-6">
-                                <div className="flex items-center gap-2.5">
-                                  <span
-                                    className={`h-2 w-2 rounded-full shrink-0 ${site.dotColorClass}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span className="font-semibold text-zinc-900">
-                                    {site.name}
-                                  </span>
-                                </div>
+                                <SiteBadge name={site.name} />
                               </td>
-                              <td className="py-4 px-4 text-right font-mono font-semibold text-zinc-900 tabular-nums">
+                              <td className="py-4 px-4 text-right num-strong text-zinc-950">
                                 {staffCount}
                               </td>
-                              <td className="py-4 px-4 text-right font-mono text-zinc-600 tabular-nums">
-                                {site.radiusMeters} m
-                              </td>
+                              {rolePerspective === 'admin' && (
+                                <td className="py-4 px-4 text-right num-strong text-zinc-700">
+                                  {site.radiusMeters} m
+                                </td>
+                              )}
                               <td className="py-4 px-4 text-zinc-600">
                                 {isOffice
-                                  ? 'QR + manual visit entry'
-                                  : 'Dedicated site QR + GPS'}
+                                  ? rolePerspective === 'admin'
+                                    ? 'QR + manual visit entry'
+                                    : 'Manual visits enabled'
+                                  : rolePerspective === 'admin'
+                                    ? 'Dedicated site QR + GPS'
+                                    : 'Standard shift'}
                               </td>
-                              <td className="py-4 px-6 text-right text-xs font-medium text-zinc-600">
+                              <td className="py-4 px-6 text-right text-xs font-semibold text-zinc-700">
                                 {site.overtimeEnabled ? 'Above 10h (max 2h)' : 'No overtime'}
                               </td>
                             </tr>
@@ -586,13 +588,7 @@ export function AdminDashboardView() {
                                 {emp.username}
                               </td>
                               <td className="py-3.5 px-4">
-                                <div className="flex items-center gap-2 text-zinc-700">
-                                  <span
-                                    className={`h-1.5 w-1.5 rounded-full shrink-0 ${site.dotColorClass}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span>{site.name}</span>
-                                </div>
+                                <SiteBadge name={site.name} compact />
                               </td>
                               <td className="py-3.5 px-4 text-zinc-600">
                                 {emp.scheduleSummary}
@@ -687,7 +683,7 @@ export function AdminDashboardView() {
                       className="rounded-xl border border-zinc-200 bg-white p-5"
                     >
                       <p className="text-xs font-medium text-zinc-500">{stat.label}</p>
-                      <p className="mt-2 font-mono text-2xl font-bold text-zinc-950 tabular-nums">
+                      <p className="mt-2 num-kpi text-[28px] text-zinc-950">
                         {stat.value}
                       </p>
                       <p className="mt-1 text-[11px] text-zinc-400">
@@ -749,50 +745,82 @@ export function AdminDashboardView() {
               <div className="space-y-6">
                 <div>
                   <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
-                    Sites
+                    {rolePerspective === 'admin' ? 'Sites & GPS' : 'Sites'}
                   </h2>
                   <p className="mt-1 text-sm text-zinc-500">
-                    Each site has its own unique QR code and GPS radius. Omnypark Office also
-                    supports quick Admin manual entries for direct Operations Manager visits.
+                    {rolePerspective === 'admin'
+                      ? 'Each site has its own unique QR code and GPS radius. Omnypark Office also supports quick Admin manual entries for direct Operations Manager visits.'
+                      : 'Site directory, assigned staff counts, and overtime policies.'}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-zinc-50 text-xs font-semibold text-zinc-500 border-b border-zinc-200">
-                        <tr>
-                          <th className="py-3 px-6">Site name</th>
-                          <th className="py-3 px-4">GPS coordinates</th>
-                          <th className="py-3 px-4 text-right">Radius</th>
-                          <th className="py-3 px-6">Notes</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-zinc-100">
-                        {SEED_SITES.map((site) => (
-                          <tr key={site.id} className="hover:bg-zinc-50">
-                            <td className="py-4 px-6 font-semibold text-zinc-900">
-                              <div className="flex items-center gap-2.5">
-                                <span
-                                  className={`h-2 w-2 rounded-full shrink-0 ${site.dotColorClass}`}
-                                  aria-hidden="true"
-                                />
-                                <span>{site.name}</span>
-                              </div>
-                            </td>
-                            <td className="py-4 px-4 text-xs text-zinc-400">
-                              To be added by Admin
-                            </td>
-                            <td className="py-4 px-4 text-right font-mono font-semibold text-zinc-900 tabular-nums">
-                              {site.radiusMeters} m
-                            </td>
-                            <td className="py-4 px-6 text-zinc-600">{site.note}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                {rolePerspective === 'hr' ? (
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    {SEED_SITES.map((site) => {
+                      const staffCount = SEED_EMPLOYEES.filter(
+                        (e) => e.primarySiteId === site.id
+                      ).length;
+                      const color = getSiteColor(site.name);
+                      return (
+                        <div
+                          key={site.id}
+                          className="rounded-xl border border-zinc-200/90 bg-white overflow-hidden"
+                        >
+                          <div className={`h-[3px] w-full ${color.bar}`} aria-hidden="true" />
+                          <div className="p-5 space-y-3">
+                            <SiteBadge name={site.name} />
+                            <div>
+                              <span className={`num-kpi text-[32px] ${color.softText}`}>
+                                {staffCount}
+                              </span>
+                              <span className="ml-1.5 text-xs font-semibold text-zinc-500">
+                                assigned staff
+                              </span>
+                            </div>
+                            <p className="text-xs text-zinc-500 pt-2 border-t border-zinc-100">
+                              {site.overtimeEnabled
+                                ? 'OT above 10h (max 2h)'
+                                : site.id === 'omnypark-office'
+                                  ? 'Manual visits enabled'
+                                  : 'Standard shift'}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
+                ) : (
+                  <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-zinc-50 text-xs font-semibold text-zinc-500 border-b border-zinc-200">
+                          <tr>
+                            <th className="py-3 px-6">Site name</th>
+                            <th className="py-3 px-4">GPS coordinates</th>
+                            <th className="py-3 px-4 text-right">Radius</th>
+                            <th className="py-3 px-6">Notes</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100">
+                          {SEED_SITES.map((site) => (
+                            <tr key={site.id} className="hover:bg-zinc-50">
+                              <td className="py-4 px-6">
+                                <SiteBadge name={site.name} />
+                              </td>
+                              <td className="py-4 px-4 text-xs text-zinc-400">
+                                To be added by Admin
+                              </td>
+                              <td className="py-4 px-4 text-right num-strong text-zinc-950">
+                                {site.radiusMeters} m
+                              </td>
+                              <td className="py-4 px-6 text-zinc-600">{site.note}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -830,8 +858,10 @@ export function AdminDashboardView() {
                               <td className="py-3.5 px-6 font-semibold text-zinc-900">
                                 {emp.fullName}
                               </td>
-                              <td className="py-3.5 px-4 text-zinc-700">{site.name}</td>
-                              <td className="py-3.5 px-4 font-mono text-xs font-semibold text-zinc-900 tabular-nums">
+                              <td className="py-3.5 px-4">
+                                <SiteBadge name={site.name} compact />
+                              </td>
+                              <td className="py-3.5 px-4 num-strong text-xs text-zinc-950">
                                 {emp.shiftLabel}
                               </td>
                               <td className="py-3.5 px-6 text-zinc-600">{emp.weeklyOff}</td>

@@ -90,7 +90,7 @@ export function EmployeeAppView() {
                 alt="Omnypark Management Services LLC"
                 className="logo-crisp h-11 w-auto object-contain block"
               />
-              <span className="font-mono text-xs font-semibold text-zinc-600 tabular-nums shrink-0">
+              <span className="num-strong text-xs text-zinc-700 shrink-0">
                 {time.slice(0, 5)}
               </span>
             </div>
@@ -124,13 +124,13 @@ export function EmployeeAppView() {
                       <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
                         <div>
                           <p className="text-[11px] text-zinc-400">Punch in</p>
-                          <p className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+                          <p className="mt-1 num-clock text-2xl text-white">
                             — —
                           </p>
                         </div>
                         <div>
                           <p className="text-[11px] text-zinc-400">Punch out</p>
-                          <p className="mt-1 font-mono text-xl font-bold text-white tabular-nums">
+                          <p className="mt-1 num-clock text-2xl text-white">
                             — —
                           </p>
                         </div>

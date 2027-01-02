@@ -1,8 +1,9 @@
 // Omnypark Attendance - Lightweight App Shell Service Worker
 // Caches static shell files for fast launch & home-screen installation.
 // NEVER caches Supabase Auth, database queries, QR tokens, or GPS punches.
+// Uses network-first for app documents, scripts, and styles so UI updates appear immediately.
 
-const CACHE_NAME = 'omnypark-shell-v1';
+const CACHE_NAME = 'omnypark-shell-v2';
 const APP_SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -57,7 +58,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets: stale-while-revalidate
+  const isCodeAsset =
+    req.destination === 'script' ||
+    req.destination === 'style' ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.webmanifest');
+
+  if (isCodeAsset) {
+    // Network-first for code/style bundles so new builds show up immediately
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => undefined);
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Same-origin static media/icons: stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

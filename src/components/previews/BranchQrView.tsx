@@ -156,7 +156,7 @@ export function BranchQrView() {
                 </h1>
 
                 <div className="mt-8">
-                  <p className="font-mono text-5xl sm:text-6xl font-bold tracking-tight tabular-nums text-white">
+                  <p className="num-clock text-5xl sm:text-6xl text-white">
                     {time}
                   </p>
                   <p className="mt-2 text-sm text-zinc-400">
@@ -167,7 +167,7 @@ export function BranchQrView() {
                 <div className="mt-8 max-w-sm">
                   <div className="flex items-center justify-between text-xs text-zinc-300">
                     <span>Next QR refresh</span>
-                    <span className="font-mono font-semibold text-white tabular-nums">
+                    <span className="num-strong text-white">
                       {secondsLeft}s
                     </span>
                   </div>
