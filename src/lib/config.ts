@@ -5,6 +5,9 @@ export const COMPANY_NAME = 'Omnypark Management Services LLC';
 export const COMPANY_LOGO_PATH = '/assets/aistudio/LOGO_cc7a7fae.png';
 export const APP_TIMEZONE = 'Asia/Dubai';
 export const INTERNAL_EMAIL_DOMAIN = 'omnypark.internal';
+export const COPYRIGHT_YEAR = new Date().getFullYear();
+export const LEGAL_COPYRIGHT_SHORT = `© ${COPYRIGHT_YEAR} ${COMPANY_NAME}. All rights reserved.`;
+export const LEGAL_TRADEMARK_NOTICE = `Omnypark™ and the Omnypark logo are trademarks of ${COMPANY_NAME} (Dubai, United Arab Emirates). Authorized personnel only.`;
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   employee: 'Employee',

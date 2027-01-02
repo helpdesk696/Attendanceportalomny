@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { COMPANY_LOGO_PATH, ROLE_LABELS } from '../../lib/config';
+import { COMPANY_LOGO_PATH, LEGAL_COPYRIGHT_SHORT, ROLE_LABELS } from '../../lib/config';
 
 export function ForcePasswordChangeScreen() {
   const { profile, changeOwnPassword, signOut } = useAuth();
@@ -174,6 +174,10 @@ export function ForcePasswordChangeScreen() {
           </form>
         </div>
       </div>
+
+      <p className="mt-5 text-center text-[11px] text-zinc-500">
+        {LEGAL_COPYRIGHT_SHORT}
+      </p>
     </div>
   );
 }

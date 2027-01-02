@@ -11,7 +11,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useDubaiClock } from '../../hooks/useDubaiClock';
-import { APP_TIMEZONE, COMPANY_LOGO_PATH } from '../../lib/config';
+import {
+  APP_TIMEZONE,
+  COMPANY_LOGO_PATH,
+  LEGAL_COPYRIGHT_SHORT,
+  LEGAL_TRADEMARK_NOTICE,
+} from '../../lib/config';
 import { supabase } from '../../lib/supabase';
 import { formatDubaiDateKey } from '../../lib/time';
 import type { ScheduleRecord, SiteRecord } from '../../types/attendance';
@@ -427,6 +432,11 @@ export function LiveEmployeeWorkspace() {
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>Sign out</span>
             </button>
+
+            <footer className="pt-2 text-center space-y-1 text-[11px] leading-4 text-zinc-500">
+              <p className="font-medium text-zinc-600">{LEGAL_COPYRIGHT_SHORT}</p>
+              <p>{LEGAL_TRADEMARK_NOTICE}</p>
+            </footer>
           </div>
         )}
       </main>

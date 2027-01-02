@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { LogOut, Maximize2, Minimize2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useDubaiClock } from '../../hooks/useDubaiClock';
-import { APP_TIMEZONE, COMPANY_LOGO_PATH } from '../../lib/config';
+import {
+  APP_TIMEZONE,
+  COMPANY_LOGO_PATH,
+  LEGAL_COPYRIGHT_SHORT,
+  LEGAL_TRADEMARK_NOTICE,
+} from '../../lib/config';
 import { supabase } from '../../lib/supabase';
 import { LiveQrCard } from './LiveQrCard';
 
@@ -159,6 +164,11 @@ export function LiveBranchWorkspace() {
           )}
         </div>
       </main>
+
+      <footer className="border-t border-white/10 px-6 sm:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-zinc-500">
+        <span>{LEGAL_COPYRIGHT_SHORT}</span>
+        <span className="text-center sm:text-right">{LEGAL_TRADEMARK_NOTICE}</span>
+      </footer>
     </div>
   );
 }

@@ -26,7 +26,12 @@ import type {
   DbHolidayRow,
   DbLeaveRow,
 } from '../../lib/attendanceCalc';
-import { COMPANY_LOGO_PATH, ROLE_LABELS } from '../../lib/config';
+import {
+  COMPANY_LOGO_PATH,
+  LEGAL_COPYRIGHT_SHORT,
+  LEGAL_TRADEMARK_NOTICE,
+  ROLE_LABELS,
+} from '../../lib/config';
 import { supabase } from '../../lib/supabase';
 import type {
   EmployeeRecord,
@@ -724,6 +729,13 @@ export function LiveAdminWorkspace() {
             </div>
           )}
         </main>
+
+        <footer className="border-t border-zinc-200/80 px-4 sm:px-6 lg:px-8 py-4 text-[11px] text-zinc-500">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1">
+            <span>{LEGAL_COPYRIGHT_SHORT}</span>
+            <span className="text-center sm:text-right">{LEGAL_TRADEMARK_NOTICE}</span>
+          </div>
+        </footer>
       </div>
     </div>
   );
