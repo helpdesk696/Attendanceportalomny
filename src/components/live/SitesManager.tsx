@@ -247,17 +247,18 @@ export function SitesManager({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">Sites &amp; GPS</h2>
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
+            Sites &amp; GPS
+          </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Save each site&apos;s GPS coordinates and allowed punch radius. Employees must be
-            inside this radius when scanning the branch QR.
+            Manage site coordinates, allowed punch radius, and live or past employee rosters.
           </p>
         </div>
         {isAdmin && (
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer shrink-0"
+            className="ui-btn-primary shrink-0"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add site</span>
@@ -279,31 +280,31 @@ export function SitesManager({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs font-medium text-zinc-500">
-          Click any site row to see its employees, active punches, late arrivals, and overtime.
+          Select a site row to inspect its employees, active punches, late arrivals, and overtime.
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setRosterDate(todayKey)}
-            className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold border cursor-pointer ${
-              isToday
-                ? 'bg-zinc-900 text-white border-zinc-900'
-                : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
-            }`}
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            onClick={() => setRosterDate(addDays(todayKey, -1))}
-            className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold border cursor-pointer ${
-              rosterDate === addDays(todayKey, -1)
-                ? 'bg-zinc-900 text-white border-zinc-900'
-                : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
-            }`}
-          >
-            Yesterday
-          </button>
+          <div className="ui-segmented">
+            <button
+              type="button"
+              onClick={() => setRosterDate(todayKey)}
+              className={`ui-segmented-btn ${
+                isToday ? 'ui-segmented-active' : 'ui-segmented-idle'
+              }`}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => setRosterDate(addDays(todayKey, -1))}
+              className={`ui-segmented-btn ${
+                rosterDate === addDays(todayKey, -1)
+                  ? 'ui-segmented-active'
+                  : 'ui-segmented-idle'
+              }`}
+            >
+              Yesterday
+            </button>
+          </div>
           <div className="relative flex items-center">
             <Calendar
               className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-400"
@@ -317,16 +318,16 @@ export function SitesManager({
               onChange={(e) => {
                 if (e.target.value) setRosterDate(e.target.value);
               }}
-              className="h-[34px] rounded-lg border border-zinc-200 bg-white pl-8 pr-2.5 font-mono text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:outline-none"
+              className="ui-input-sm pl-8 pr-2.5 font-mono font-semibold text-zinc-800"
             />
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+      <div className="ui-panel">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 text-xs font-semibold text-zinc-500 border-b border-zinc-200">
+            <thead className="ui-table-head">
               <tr>
                 <th className="py-3 px-6">Site name</th>
                 <th className="py-3 px-4">Active / Late / OT</th>
@@ -363,17 +364,19 @@ export function SitesManager({
                     key={site.id}
                     onClick={() => setSelectedSiteId(site.id)}
                     className={`cursor-pointer transition-colors ${
-                      selected ? 'bg-zinc-50' : 'hover:bg-zinc-50'
+                      selected ? 'bg-[#f4f4f2]' : 'hover:bg-[#fafaf9]'
                     }`}
                   >
-                    <td className="py-3.5 px-6 font-semibold text-zinc-900">
-                      {site.name}
-                      {!site.isActive && (
-                        <span className="ml-2 text-xs font-medium text-zinc-400">
-                          (Inactive)
-                        </span>
-                      )}
-                      <span className="block text-[11px] font-normal text-zinc-500">
+                    <td className="py-3.5 px-6 font-semibold text-zinc-950">
+                      <span className="inline-flex items-center gap-2">
+                        {site.name}
+                        {!site.isActive && (
+                          <span className="text-xs font-medium text-zinc-400">
+                            (Inactive)
+                          </span>
+                        )}
+                      </span>
+                      <span className="block text-[11px] font-normal text-zinc-500 mt-0.5 tabular-nums">
                         {siteRows.length} staff on {rosterDate}
                       </span>
                     </td>
@@ -393,7 +396,7 @@ export function SitesManager({
                         {otMin > 0 && (
                           <>
                             <span className="mx-1.5 text-zinc-300">·</span>
-                            <span className="font-semibold text-zinc-900">
+                            <span className="font-semibold text-zinc-950">
                               OT {formatMinutes(otMin)}
                             </span>
                           </>
@@ -415,7 +418,7 @@ export function SitesManager({
                     </td>
                     <td className="py-3.5 px-4 text-xs">
                       {site.latitude != null && site.longitude != null ? (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-zinc-800">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-zinc-800 tabular-nums">
                           <MapPin className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                           {site.latitude.toFixed(5)}, {site.longitude.toFixed(5)}
                         </span>
@@ -423,7 +426,7 @@ export function SitesManager({
                         <span className="font-semibold text-amber-700">GPS needed</span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono font-semibold text-zinc-900 tabular-nums">
+                    <td className="py-3.5 px-4 text-right font-mono font-semibold text-zinc-950 tabular-nums">
                       {site.radiusMeters} m
                     </td>
                     <td className="py-3.5 px-4 text-xs text-zinc-600">
@@ -441,7 +444,7 @@ export function SitesManager({
                         <button
                           type="button"
                           onClick={() => openEdit(site)}
-                          className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 transition-colors cursor-pointer"
+                          className="ui-btn-secondary min-h-[32px] px-3 py-1.5 text-xs"
                         >
                           Set GPS / edit
                         </button>
@@ -456,19 +459,22 @@ export function SitesManager({
       </div>
 
       {selectedSite && (
-        <section className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-          <div className="px-6 py-4 bg-zinc-50 border-b border-zinc-200 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <section className="ui-panel">
+          <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-bold text-zinc-950">
-              {selectedSite.name} — Employees on{' '}
-              <span className="font-mono">{rosterDate}</span> ({selectedSiteRows.length})
+              {selectedSite.name}
+              <span className="mx-2 font-normal text-zinc-300">·</span>
+              <span className="font-mono text-xs font-medium text-zinc-600 tabular-nums">
+                {rosterDate} ({selectedSiteRows.length})
+              </span>
             </h3>
             <span className="text-xs text-zinc-500">
-              {isToday ? 'Live status (Asia/Dubai)' : 'Historical record (Asia/Dubai)'}
+              {isToday ? 'Live status · Asia/Dubai' : 'Historical record · Asia/Dubai'}
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-white text-zinc-500 font-semibold border-b border-zinc-100">
+              <thead className="ui-table-head bg-white">
                 <tr>
                   <th className="py-2.5 px-6">Employee</th>
                   <th className="py-2.5 px-4">Shift</th>
@@ -480,12 +486,12 @@ export function SitesManager({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {selectedSiteRows.map((row) => (
-                  <tr key={row.employee.id} className="hover:bg-zinc-50">
-                    <td className="py-3 px-6 font-semibold text-zinc-900">
+                  <tr key={row.employee.id} className="hover:bg-[#fafaf9] transition-colors">
+                    <td className="py-3 px-6 font-semibold text-zinc-950">
                       {row.employee.fullName}
                       {row.source === 'deployment' && (
-                        <span className="ml-1.5 text-[11px] font-semibold text-emerald-700">
-                          (Deployed)
+                        <span className="ml-2 text-[11px] font-semibold text-emerald-700">
+                          Deployed
                         </span>
                       )}
                     </td>
@@ -500,7 +506,7 @@ export function SitesManager({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-zinc-900 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono text-zinc-950 tabular-nums whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
                         <span className="block text-[11px] font-semibold text-emerald-700">
@@ -528,7 +534,7 @@ export function SitesManager({
                 ))}
                 {selectedSiteRows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-8 px-6 text-center text-zinc-500">
+                    <td colSpan={6} className="py-10 px-6 text-center text-zinc-500">
                       No employees assigned or punched at {selectedSite.name} on {rosterDate}.
                     </td>
                   </tr>
@@ -540,10 +546,10 @@ export function SitesManager({
       )}
 
       {(editing || creating) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 backdrop-blur-[2px] p-4 backdrop-enter">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200/90 bg-white p-6 modal-enter">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="text-lg font-bold text-zinc-950">
+              <h3 className="text-lg font-bold tracking-[-0.02em] text-zinc-950">
                 {creating ? 'Add new site' : `Edit ${editing?.name}`}
               </h3>
               <button
@@ -567,25 +573,25 @@ export function SitesManager({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5"
                 />
               </div>
 
-              <div className="rounded-xl bg-zinc-50 border border-zinc-200 p-4 space-y-3">
+              <div className="rounded-xl bg-[#fafaf9] border border-zinc-200/80 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-zinc-800">GPS coordinates</span>
+                  <span className="text-xs font-bold text-zinc-900">GPS coordinates</span>
                   <button
                     type="button"
                     onClick={useCurrentLocation}
                     disabled={locating}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
+                    className="ui-btn-dark min-h-[30px] px-2.5 py-1 text-[11px]"
                   >
                     {locating ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
                     ) : (
                       <Navigation className="h-3 w-3" />
                     )}
-                    <span>Use my current location</span>
+                    <span>Use current location</span>
                   </button>
                 </div>
 
@@ -600,7 +606,7 @@ export function SitesManager({
                       value={latitude}
                       onChange={(e) => setLatitude(e.target.value)}
                       placeholder="25.000000"
-                      className="mt-1 block h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 font-mono text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                      className="ui-input-sm mt-1 w-full font-mono tabular-nums"
                     />
                   </div>
                   <div>
@@ -613,7 +619,7 @@ export function SitesManager({
                       value={longitude}
                       onChange={(e) => setLongitude(e.target.value)}
                       placeholder="55.000000"
-                      className="mt-1 block h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 font-mono text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                      className="ui-input-sm mt-1 w-full font-mono tabular-nums"
                     />
                   </div>
                 </div>
@@ -633,35 +639,35 @@ export function SitesManager({
                   max={10000}
                   value={radiusMeters}
                   onChange={(e) => setRadiusMeters(e.target.value)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5 font-mono tabular-nums"
                 />
               </div>
 
-              <div className="space-y-2 text-xs text-zinc-700">
-                <label className="flex items-center gap-2">
+              <div className="space-y-2 text-xs text-zinc-700 pt-1">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={overtimeEnabled}
                     onChange={(e) => setOvertimeEnabled(e.target.checked)}
-                    className="rounded border-zinc-300"
+                    className="rounded border-zinc-300 accent-emerald-700"
                   />
                   <span>Enable overtime above 10h (max 2h)</span>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isManualAllowed}
                     onChange={(e) => setIsManualAllowed(e.target.checked)}
-                    className="rounded border-zinc-300"
+                    className="rounded border-zinc-300 accent-emerald-700"
                   />
                   <span>Office mode (frequent Admin manual visits)</span>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isActive}
                     onChange={(e) => setIsActive(e.target.checked)}
-                    className="rounded border-zinc-300"
+                    className="rounded border-zinc-300 accent-emerald-700"
                   />
                   <span>Site active</span>
                 </label>
@@ -683,14 +689,14 @@ export function SitesManager({
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="min-h-[38px] rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  className="ui-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+                  className="ui-btn-primary"
                 >
                   {saving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

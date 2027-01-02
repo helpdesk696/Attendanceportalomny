@@ -43,55 +43,61 @@ export function LoginScreen({ onOpenPreview }: LoginScreenProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-10">
-      <div className="mx-auto w-full max-w-5xl">
-        <div className="grid overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_3px_rgba(17,24,39,0.05)] lg:grid-cols-12">
-          <div className="flex flex-col justify-between bg-[#111111] p-8 sm:p-10 lg:col-span-5 text-white">
+    <div className="min-h-screen bg-[#f7f7f5] flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-10">
+      <div className="mx-auto w-full max-w-5xl panel-enter">
+        <div className="grid overflow-hidden rounded-2xl border border-zinc-200/90 bg-white lg:grid-cols-12">
+          <div className="arch-grid-dark relative flex flex-col justify-between p-8 sm:p-11 lg:col-span-5 text-white lg:border-r lg:border-zinc-900">
             <div>
-              <div className="inline-block rounded-xl bg-white px-4 py-2.5">
+              <div className="inline-block rounded-lg bg-white px-4 py-2.5">
                 <img
                   src={COMPANY_LOGO_PATH}
                   alt="Omnypark Management Services LLC"
-                  className="logo-crisp h-14 w-auto object-contain block"
+                  className="logo-crisp h-12 sm:h-14 w-auto object-contain block"
                 />
               </div>
-              <h1 className="mt-10 text-2xl font-bold tracking-tight leading-tight text-balance">
+
+              <h1 className="mt-12 text-[28px] sm:text-3xl font-bold tracking-[-0.03em] leading-[1.12] text-balance">
                 {APP_NAME}
               </h1>
-              <p className="mt-3 text-sm leading-6 text-zinc-400">
-                Sign in with the username and password assigned by your administrator.
-                First-time users choose a private password immediately after login.
+              <p className="mt-4 text-sm leading-6 text-zinc-400 tracking-[0.01em] max-w-xs">
+                Use the username and password issued by your administrator. New accounts
+                set a private password immediately after signing in.
               </p>
             </div>
 
-            <div className="mt-12 pt-6 border-t border-white/10">
-              <p className="text-xs text-zinc-400">Reference time · {APP_TIMEZONE}</p>
-              <p className="mt-1.5 font-mono text-2xl font-bold tracking-tight tabular-nums text-white">
+            <div className="mt-14 pt-6 border-t border-white/10">
+              <div className="flex items-center justify-between text-xs text-zinc-400 tracking-[0.01em]">
+                <span>Local time</span>
+                <span className="font-mono text-[11px] text-zinc-500">{APP_TIMEZONE}</span>
+              </div>
+              <p className="mt-2 font-mono text-3xl font-bold tracking-[-0.02em] tabular-nums text-white">
                 {time}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">{date}</p>
+              <p className="mt-1.5 text-xs text-zinc-500 tracking-[0.01em]">{date}</p>
             </div>
           </div>
 
-          <div className="p-8 sm:p-12 lg:col-span-7 flex flex-col justify-center bg-white">
+          <div className="p-8 sm:p-12 lg:p-14 lg:col-span-7 flex flex-col justify-center bg-white">
             <div className="mx-auto w-full max-w-sm">
               <img
                 src={COMPANY_LOGO_PATH}
                 alt="Omnypark Management Services LLC"
-                className="logo-crisp mb-6 h-12 w-auto object-contain block lg:hidden"
+                className="logo-crisp mb-7 h-11 w-auto object-contain block lg:hidden"
               />
-              <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
-                Sign in
+
+              <p className="text-xs font-semibold text-emerald-700">Staff &amp; Operations</p>
+              <h2 className="mt-1.5 text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
+                Sign in to your account
               </h2>
-              <p className="mt-1.5 text-sm text-zinc-500">
-                No email needed. Enter your assigned username.
+              <p className="mt-2 text-sm text-zinc-500">
+                Enter your assigned username — no email address required.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+              <form onSubmit={handleSubmit} className="mt-9 space-y-5">
                 <div>
                   <label
                     htmlFor="auth-username"
-                    className="block text-sm font-semibold text-zinc-800"
+                    className="block text-xs font-semibold text-zinc-800"
                   >
                     Username
                   </label>
@@ -105,14 +111,14 @@ export function LoginScreen({ onOpenPreview }: LoginScreenProps) {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="e.g. admin or stewart.robles"
                     disabled={submitting}
-                    className="mt-1.5 block h-11 w-full rounded-lg border border-zinc-300 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors disabled:bg-zinc-50"
+                    className="mt-1.5 block h-11 w-full rounded-lg border border-zinc-300/90 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 hover:border-zinc-400 focus:border-zinc-950 focus:outline-none disabled:bg-zinc-50"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="auth-password"
-                    className="block text-sm font-semibold text-zinc-800"
+                    className="block text-xs font-semibold text-zinc-800"
                   >
                     Password
                   </label>
@@ -125,13 +131,13 @@ export function LoginScreen({ onOpenPreview }: LoginScreenProps) {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
                       disabled={submitting}
-                      className="block h-11 w-full rounded-lg border border-zinc-300 bg-white pl-3.5 pr-11 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors disabled:bg-zinc-50"
+                      className="block h-11 w-full rounded-lg border border-zinc-300/90 bg-white pl-3.5 pr-11 text-sm text-zinc-950 placeholder:text-zinc-400 hover:border-zinc-400 focus:border-zinc-950 focus:outline-none disabled:bg-zinc-50"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-zinc-400 hover:text-zinc-800 cursor-pointer"
+                      className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-zinc-400 hover:text-zinc-900 transition-colors cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -154,7 +160,7 @@ export function LoginScreen({ onOpenPreview }: LoginScreenProps) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 active:scale-[0.985] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
                     <>
@@ -170,17 +176,17 @@ export function LoginScreen({ onOpenPreview }: LoginScreenProps) {
                 </button>
               </form>
 
-              <div className="mt-8 pt-6 border-t border-zinc-100 space-y-4">
-                <div className="flex items-center gap-2 text-xs text-zinc-500">
-                  <Lock className="h-3.5 w-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
-                  <span>Public sign-up is disabled. Accounts are managed by Admin.</span>
+              <div className="mt-9 pt-6 border-t border-zinc-200/80 space-y-4">
+                <div className="flex items-start gap-2.5 text-xs leading-5 text-zinc-500">
+                  <Lock className="h-3.5 w-3.5 text-zinc-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>Public sign-up is disabled. Accounts are issued by Admin.</span>
                 </div>
 
                 {onOpenPreview && (
                   <button
                     type="button"
                     onClick={onOpenPreview}
-                    className="min-h-[38px] w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+                    className="ui-btn-secondary w-full min-h-[40px]"
                   >
                     Browse UI preview instead
                   </button>

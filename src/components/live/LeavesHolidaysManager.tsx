@@ -130,12 +130,12 @@ export function LeavesHolidaysManager({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+        <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
           Leaves &amp; public holidays
         </h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Add approved employee leaves and manually enter UAE public holidays (for all sites
-          or a specific site).
+          Record approved employee leaves and UAE public holidays across all sites or for a
+          single site.
         </p>
       </div>
 
@@ -156,16 +156,13 @@ export function LeavesHolidaysManager({
         <section className="space-y-4">
           <h3 className="text-sm font-bold text-zinc-950">Employee leaves</h3>
           {isAdmin && (
-            <form
-              onSubmit={handleAddLeave}
-              className="rounded-xl border border-zinc-200 bg-white p-5 space-y-3"
-            >
+            <form onSubmit={handleAddLeave} className="ui-panel p-5 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <select
                   aria-label="Leave employee"
                   value={leaveEmpId}
                   onChange={(e) => setLeaveEmpId(e.target.value)}
-                  className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs text-zinc-900"
+                  className="ui-select text-xs"
                 >
                   {employees.map((e) => (
                     <option key={e.id} value={e.id}>
@@ -177,7 +174,7 @@ export function LeavesHolidaysManager({
                   aria-label="Leave type"
                   value={leaveTypeId}
                   onChange={(e) => setLeaveTypeId(e.target.value)}
-                  className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs text-zinc-900"
+                  className="ui-select text-xs"
                 >
                   {leaveTypes.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -193,7 +190,7 @@ export function LeavesHolidaysManager({
                     setLeaveFrom(e.target.value);
                     if (leaveTo < e.target.value) setLeaveTo(e.target.value);
                   }}
-                  className="h-10 rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                  className="ui-input font-mono text-xs tabular-nums"
                 />
                 <input
                   type="date"
@@ -201,7 +198,7 @@ export function LeavesHolidaysManager({
                   min={leaveFrom}
                   value={leaveTo}
                   onChange={(e) => setLeaveTo(e.target.value)}
-                  className="h-10 rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                  className="ui-input font-mono text-xs tabular-nums"
                 />
               </div>
               <input
@@ -209,13 +206,9 @@ export function LeavesHolidaysManager({
                 value={leaveNote}
                 onChange={(e) => setLeaveNote(e.target.value)}
                 placeholder="Note (optional)"
-                className="h-10 w-full rounded-lg border border-zinc-300 px-3 text-xs text-zinc-950"
+                className="ui-input text-xs"
               />
-              <button
-                type="submit"
-                disabled={savingLeave}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
-              >
+              <button type="submit" disabled={savingLeave} className="ui-btn-dark px-4">
                 {savingLeave ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -226,20 +219,20 @@ export function LeavesHolidaysManager({
             </form>
           )}
 
-          <div className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-100 overflow-hidden">
+          <div className="ui-panel divide-y divide-zinc-100">
             {leaves.map((l) => (
               <div
                 key={l.id}
-                className="px-5 py-3.5 flex items-center justify-between gap-3 text-xs"
+                className="px-5 py-3.5 flex items-center justify-between gap-3 text-xs hover:bg-[#fafaf9] transition-colors"
               >
                 <div>
-                  <p className="font-semibold text-zinc-900">
-                    {empMap[l.employee_id]?.fullName ?? 'Employee'} ·{' '}
-                    <span className="font-normal text-zinc-600">
-                      {typeMap[l.leave_type_id]?.name ?? 'Leave'}
+                  <p className="font-semibold text-zinc-950">
+                    {empMap[l.employee_id]?.fullName ?? 'Employee'}{' '}
+                    <span className="font-normal text-zinc-500">
+                      · {typeMap[l.leave_type_id]?.name ?? 'Leave'}
                     </span>
                   </p>
-                  <p className="font-mono text-zinc-500 mt-0.5">
+                  <p className="font-mono text-zinc-500 mt-0.5 tabular-nums">
                     {l.from_date === l.to_date ? l.from_date : `${l.from_date} → ${l.to_date}`}
                     {l.note ? ` · ${l.note}` : ''}
                   </p>
@@ -249,7 +242,7 @@ export function LeavesHolidaysManager({
                     type="button"
                     onClick={() => void handleDeleteLeave(l.id)}
                     aria-label="Delete leave"
-                    className="p-1.5 rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    className="p-1.5 rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -257,7 +250,7 @@ export function LeavesHolidaysManager({
               </div>
             ))}
             {leaves.length === 0 && (
-              <p className="px-5 py-8 text-center text-xs text-zinc-500">
+              <p className="px-5 py-10 text-center text-xs text-zinc-500">
                 No leaves recorded yet.
               </p>
             )}
@@ -266,25 +259,22 @@ export function LeavesHolidaysManager({
 
         {/* Public holidays */}
         <section className="space-y-4">
-          <h3 className="text-sm font-bold text-zinc-950">Public holidays (manual)</h3>
+          <h3 className="text-sm font-bold text-zinc-950">Public holidays</h3>
           {isAdmin && (
-            <form
-              onSubmit={handleAddHoliday}
-              className="rounded-xl border border-zinc-200 bg-white p-5 space-y-3"
-            >
+            <form onSubmit={handleAddHoliday} className="ui-panel p-5 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <input
                   type="date"
                   aria-label="Holiday date"
                   value={holDate}
                   onChange={(e) => setHolDate(e.target.value)}
-                  className="h-10 rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                  className="ui-input font-mono text-xs tabular-nums"
                 />
                 <select
                   aria-label="Holiday site scope"
                   value={holSiteId}
                   onChange={(e) => setHolSiteId(e.target.value)}
-                  className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs text-zinc-900"
+                  className="ui-select text-xs"
                 >
                   <option value="all">All sites</option>
                   {sites.map((s) => (
@@ -300,13 +290,9 @@ export function LeavesHolidaysManager({
                 value={holName}
                 onChange={(e) => setHolName(e.target.value)}
                 placeholder="Holiday name (e.g. UAE National Day)"
-                className="h-10 w-full rounded-lg border border-zinc-300 px-3 text-xs text-zinc-950"
+                className="ui-input text-xs"
               />
-              <button
-                type="submit"
-                disabled={savingHol}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
-              >
+              <button type="submit" disabled={savingHol} className="ui-btn-dark px-4">
                 {savingHol ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -317,15 +303,15 @@ export function LeavesHolidaysManager({
             </form>
           )}
 
-          <div className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-100 overflow-hidden">
+          <div className="ui-panel divide-y divide-zinc-100">
             {holidays.map((h) => (
               <div
                 key={h.id}
-                className="px-5 py-3.5 flex items-center justify-between gap-3 text-xs"
+                className="px-5 py-3.5 flex items-center justify-between gap-3 text-xs hover:bg-[#fafaf9] transition-colors"
               >
                 <div>
-                  <p className="font-semibold text-zinc-900">{h.name}</p>
-                  <p className="font-mono text-zinc-500 mt-0.5">
+                  <p className="font-semibold text-zinc-950">{h.name}</p>
+                  <p className="font-mono text-zinc-500 mt-0.5 tabular-nums">
                     {h.holiday_date} · {h.site_id ? siteMap[h.site_id]?.name : 'All sites'}
                   </p>
                 </div>
@@ -334,7 +320,7 @@ export function LeavesHolidaysManager({
                     type="button"
                     onClick={() => void handleDeleteHoliday(h.id)}
                     aria-label="Delete holiday"
-                    className="p-1.5 rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    className="p-1.5 rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -342,7 +328,7 @@ export function LeavesHolidaysManager({
               </div>
             ))}
             {holidays.length === 0 && (
-              <p className="px-5 py-8 text-center text-xs text-zinc-500">
+              <p className="px-5 py-10 text-center text-xs text-zinc-500">
                 No public holidays added yet.
               </p>
             )}

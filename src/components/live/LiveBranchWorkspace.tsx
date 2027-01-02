@@ -36,7 +36,6 @@ export function LiveBranchWorkspace() {
     };
   }, [profile?.assignedSiteId]);
 
-  // Keep branch display monitor awake where supported (Wake Lock API)
   useEffect(() => {
     const requestWakeLock = async () => {
       try {
@@ -85,21 +84,21 @@ export function LiveBranchWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] text-white flex flex-col">
-      <header className="flex items-center justify-between gap-4 px-6 sm:px-10 py-4 border-b border-white/10">
-        <div className="rounded-xl bg-white px-4 py-2">
+    <div className="arch-grid-dark min-h-screen text-white flex flex-col">
+      <header className="flex items-center justify-between gap-4 px-6 sm:px-10 h-20 border-b border-white/10">
+        <div className="rounded-lg bg-white px-4 py-2">
           <img
             src={COMPANY_LOGO_PATH}
             alt="Omnypark Management Services LLC"
-            className="logo-crisp h-12 sm:h-14 w-auto object-contain block"
+            className="logo-crisp h-10 sm:h-11 w-auto object-contain block"
           />
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => void toggleFullscreen()}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] transition-colors cursor-pointer"
           >
             {isFullscreen ? (
               <>
@@ -117,7 +116,7 @@ export function LiveBranchWorkspace() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Sign out</span>
@@ -125,24 +124,28 @@ export function LiveBranchWorkspace() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16 px-6 py-10 max-w-6xl w-full mx-auto">
+      <main className="flex-1 flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20 px-6 py-12 max-w-6xl w-full mx-auto panel-enter">
         <div className="text-center lg:text-left flex-1 max-w-md">
-          <p className="text-xs font-semibold tracking-wider uppercase text-emerald-400">
-            Branch Attendance Display
+          <p className="text-sm font-semibold text-emerald-400 tracking-[0.01em]">
+            Branch attendance display
           </p>
-          <h1 className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
+          <h1 className="mt-2.5 text-4xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-balance">
             {siteName}
           </h1>
-          <p className="mt-6 font-mono text-4xl sm:text-5xl font-bold tabular-nums tracking-tight text-white">
-            {time}
-          </p>
-          <p className="mt-2 text-sm text-zinc-400">
-            {date} · {APP_TIMEZONE}
-          </p>
-          <p className="mt-6 text-xs leading-5 text-zinc-500">
-            Display locked to <strong className="text-zinc-300">{siteName}</strong> (
-            <span className="font-mono">{profile?.username}</span>). The QR code refreshes
-            automatically every 30 seconds and screenshots stop working once expired.
+
+          <div className="mt-8 pt-7 border-t border-white/10">
+            <p className="font-mono text-4xl sm:text-6xl font-bold tabular-nums tracking-[-0.03em] text-white">
+              {time}
+            </p>
+            <p className="mt-2.5 text-sm text-zinc-400 tracking-[0.01em]">
+              {date} · {APP_TIMEZONE}
+            </p>
+          </div>
+
+          <p className="mt-8 text-xs leading-6 text-zinc-400 tracking-[0.01em]">
+            Locked to <span className="text-zinc-200 font-semibold">{siteName}</span> ·{' '}
+            <span className="font-mono text-zinc-300">{profile?.username}</span>. Codes
+            rotate automatically every 30 seconds and expire after use.
           </p>
         </div>
 
@@ -150,7 +153,7 @@ export function LiveBranchWorkspace() {
           {profile?.assignedSiteId ? (
             <LiveQrCard siteId={profile.assignedSiteId} siteName={siteName} />
           ) : (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-sm text-zinc-300">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-sm text-zinc-300">
               No site is assigned to this Branch Screen account. Contact Admin.
             </div>
           )}

@@ -314,11 +314,11 @@ export function LiveReportsBackup({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
             Reports{isAdmin ? ' & backup' : ''}
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Generate monthly or custom date-range Excel and PDF reports showing present, late,
+            Export monthly or custom date-range Excel and PDF reports with attendance, late,
             absent, sick leave, annual leave, holidays, manual entries, and overtime.
           </p>
         </div>
@@ -326,7 +326,7 @@ export function LiveReportsBackup({
           type="button"
           onClick={() => void loadRangeAttendance()}
           disabled={loading}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer shrink-0"
+          className="ui-btn-secondary shrink-0"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh data</span>
@@ -334,9 +334,9 @@ export function LiveReportsBackup({
       </div>
 
       {/* Filters & Downloads */}
-      <div className="rounded-xl border border-zinc-200 bg-white p-5 space-y-4">
+      <div className="ui-panel p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-zinc-500 font-medium mr-1">Quick range:</span>
+          <span className="text-zinc-500 font-medium mr-1">Quick range</span>
           {[
             { id: 'last7' as const, label: 'Last 7 days' },
             { id: 'thisMonth' as const, label: 'This month' },
@@ -347,14 +347,14 @@ export function LiveReportsBackup({
               key={p.id}
               type="button"
               onClick={() => applyPreset(p.id)}
-              className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 font-semibold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+              className="ui-btn-secondary min-h-[30px] px-2.5 py-1 text-xs"
             >
               {p.label}
             </button>
           ))}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="rep-from" className="block text-xs font-semibold text-zinc-700">
               From date
@@ -367,7 +367,7 @@ export function LiveReportsBackup({
               onChange={(e) => {
                 if (e.target.value) setFromDate(e.target.value);
               }}
-              className="mt-1 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-900"
+              className="ui-input mt-1 font-mono text-xs tabular-nums"
             />
           </div>
           <div>
@@ -383,7 +383,7 @@ export function LiveReportsBackup({
               onChange={(e) => {
                 if (e.target.value) setToDate(e.target.value);
               }}
-              className="mt-1 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-900"
+              className="ui-input mt-1 font-mono text-xs tabular-nums"
             />
           </div>
           <div>
@@ -394,7 +394,7 @@ export function LiveReportsBackup({
               id="rep-site"
               value={siteFilter}
               onChange={(e) => setSiteFilter(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-xs text-zinc-900"
+              className="ui-select mt-1 text-xs"
             >
               <option value="all">All sites</option>
               {sites.map((s) => (
@@ -412,7 +412,7 @@ export function LiveReportsBackup({
               id="rep-emp"
               value={employeeFilter}
               onChange={(e) => setEmployeeFilter(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-xs text-zinc-900"
+              className="ui-select mt-1 text-xs"
             >
               <option value="all">All employees</option>
               {employees.map((e) => (
@@ -424,13 +424,13 @@ export function LiveReportsBackup({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-2 border-t border-zinc-100 sm:flex-row sm:items-center sm:justify-between">
-          <label className="inline-flex items-center gap-2 text-xs text-zinc-600">
+        <div className="flex flex-col gap-3 pt-4 border-t border-zinc-100 sm:flex-row sm:items-center sm:justify-between">
+          <label className="inline-flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
             <input
               type="checkbox"
               checked={includeDetailInPdf}
               onChange={(e) => setIncludeDetailInPdf(e.target.checked)}
-              className="rounded border-zinc-300"
+              className="rounded border-zinc-300 accent-emerald-700"
             />
             <span>Include daily attendance log pages in PDF</span>
           </label>
@@ -440,7 +440,7 @@ export function LiveReportsBackup({
               type="button"
               disabled={loading || exporting !== null}
               onClick={() => void handleExportExcel()}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+              className="ui-btn-primary min-h-[40px] px-4"
             >
               {exporting === 'xlsx' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -453,7 +453,7 @@ export function LiveReportsBackup({
               type="button"
               disabled={loading || exporting !== null}
               onClick={() => void handleExportPdf()}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
+              className="ui-btn-dark min-h-[40px] px-4"
             >
               {exporting === 'pdf' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -479,7 +479,7 @@ export function LiveReportsBackup({
       </div>
 
       {/* Preview Tabs */}
-      <div className="inline-flex items-center gap-1 rounded-lg bg-zinc-200/70 p-1">
+      <div className="ui-segmented">
         {[
           { id: 'employee' as const, label: `By employee (${employeeSummaries.length})` },
           { id: 'site' as const, label: `By site (${siteSummaries.length})` },
@@ -489,8 +489,8 @@ export function LiveReportsBackup({
             key={tab.id}
             type="button"
             onClick={() => setViewTab(tab.id)}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              viewTab === tab.id ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600'
+            className={`ui-segmented-btn ${
+              viewTab === tab.id ? 'ui-segmented-active' : 'ui-segmented-idle'
             }`}
           >
             {tab.label}
@@ -498,7 +498,7 @@ export function LiveReportsBackup({
         ))}
       </div>
 
-      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+      <div className="ui-panel">
         {loading ? (
           <div className="flex items-center justify-center py-16 gap-2 text-sm text-zinc-500">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -507,7 +507,7 @@ export function LiveReportsBackup({
         ) : viewTab === 'employee' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 font-semibold text-zinc-500 border-b border-zinc-200">
+              <thead className="ui-table-head">
                 <tr>
                   <th className="py-3 px-5">Employee</th>
                   <th className="py-3 px-3 text-right">Present</th>
@@ -522,9 +522,9 @@ export function LiveReportsBackup({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {employeeSummaries.map((e) => (
-                  <tr key={e.employeeId} className="hover:bg-zinc-50">
+                  <tr key={e.employeeId} className="hover:bg-[#fafaf9] transition-colors">
                     <td className="py-3 px-5">
-                      <p className="font-semibold text-zinc-900">{e.employeeName}</p>
+                      <p className="font-semibold text-zinc-950">{e.employeeName}</p>
                       <p className="text-[11px] text-zinc-500">{e.primarySiteName}</p>
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{e.presentDays}</td>
@@ -537,7 +537,7 @@ export function LiveReportsBackup({
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{e.sickLeaveDays}</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{e.annualLeaveDays}</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{e.manualEntries}</td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-900 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
                       {formatHoursDecimal(e.workedMinutes)}h
                     </td>
                     <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
@@ -551,7 +551,7 @@ export function LiveReportsBackup({
         ) : viewTab === 'site' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 font-semibold text-zinc-500 border-b border-zinc-200">
+              <thead className="ui-table-head">
                 <tr>
                   <th className="py-3 px-5">Site</th>
                   <th className="py-3 px-3 text-right">Worked shifts</th>
@@ -566,8 +566,8 @@ export function LiveReportsBackup({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {siteSummaries.map((s) => (
-                  <tr key={s.siteId} className="hover:bg-zinc-50">
-                    <td className="py-3 px-5 font-semibold text-zinc-900">{s.siteName}</td>
+                  <tr key={s.siteId} className="hover:bg-[#fafaf9] transition-colors">
+                    <td className="py-3 px-5 font-semibold text-zinc-950">{s.siteName}</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{s.workedShifts}</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums text-amber-700">
                       {s.lateShifts}
@@ -578,7 +578,7 @@ export function LiveReportsBackup({
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{s.sickLeaveDays}</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{s.annualLeaveDays}</td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{s.manualEntries}</td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-900 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-950 tabular-nums whitespace-nowrap">
                       {formatHoursDecimal(s.workedMinutes)}h
                     </td>
                     <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
@@ -592,7 +592,7 @@ export function LiveReportsBackup({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 font-semibold text-zinc-500 border-b border-zinc-200">
+              <thead className="ui-table-head">
                 <tr>
                   <th className="py-3 px-5">Date</th>
                   <th className="py-3 px-3">Employee</th>
@@ -604,18 +604,18 @@ export function LiveReportsBackup({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {detailRows.slice(0, 250).map((r) => (
-                  <tr key={`${r.dateKey}-${r.employee.id}`} className="hover:bg-zinc-50">
-                    <td className="py-2.5 px-5 font-mono text-zinc-700 whitespace-nowrap">
+                  <tr key={`${r.dateKey}-${r.employee.id}`} className="hover:bg-[#fafaf9] transition-colors">
+                    <td className="py-2.5 px-5 font-mono text-zinc-700 whitespace-nowrap tabular-nums">
                       {r.dateKey}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-zinc-900">
+                    <td className="py-2.5 px-3 font-medium text-zinc-950">
                       {r.employee.fullName}
                     </td>
                     <td className="py-2.5 px-3 text-zinc-700">{r.siteName}</td>
                     <td className="py-2.5 px-3 font-mono text-zinc-700 tabular-nums whitespace-nowrap">
                       {formatDubaiTime(r.punchInAt)} / {formatDubaiTime(r.punchOutAt)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-zinc-900 tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-right font-mono text-zinc-950 tabular-nums whitespace-nowrap">
                       {r.workedMinutes > 0 ? formatMinutes(r.workedMinutes) : '—'}
                       {r.overtimeMinutes > 0 && (
                         <span className="ml-1 text-emerald-700 font-semibold">
@@ -631,8 +631,8 @@ export function LiveReportsBackup({
               </tbody>
             </table>
             {detailRows.length > 250 && (
-              <p className="px-5 py-3 text-xs text-zinc-500 border-t border-zinc-100 bg-zinc-50">
-                Showing first 250 of {detailRows.length} rows in preview. The Excel and PDF
+              <p className="px-5 py-3 text-xs text-zinc-500 border-t border-zinc-100 bg-[#fafaf9]">
+                Showing first 250 of {detailRows.length} rows in preview. Excel and PDF
                 downloads include all {detailRows.length} rows.
               </p>
             )}
@@ -642,20 +642,20 @@ export function LiveReportsBackup({
 
       {/* Admin-only JSON Backup */}
       {isAdmin && (
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className="ui-panel p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-sm font-bold text-zinc-950">Full JSON backup (Admin only)</h3>
-            <p className="mt-1 text-xs text-zinc-500 max-w-xl">
-              Download a complete backup file of every Omnypark table (sites, employees,
-              schedules, deployments, leaves, holidays, attendance, scan log, audit log, and
-              settings) to keep safely on your computer or Google Drive.
+            <h3 className="text-sm font-bold text-zinc-950">Full JSON backup</h3>
+            <p className="mt-1 text-xs text-zinc-500 max-w-xl leading-5">
+              Download a complete copy of every Omnypark table (sites, employees, schedules,
+              deployments, leaves, holidays, attendance, scan log, audit log, and settings)
+              to store safely offline.
             </p>
           </div>
           <button
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleBackup()}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-900 bg-white px-4 text-xs font-semibold text-zinc-950 hover:bg-zinc-900 hover:text-white transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+            className="ui-btn-secondary min-h-[40px] border-zinc-950 text-zinc-950 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 shrink-0 px-4"
           >
             {exporting === 'backup' ? (
               <Loader2 className="h-4 w-4 animate-spin" />

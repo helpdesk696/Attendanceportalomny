@@ -93,21 +93,17 @@ export function DeploymentsManager({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+        <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
           Advance deployments
         </h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Assign any employee to another site and shift in advance. On those dates, their
-          phone QR scan automatically accepts the deployed site&apos;s QR and GPS radius
-          instead of their regular schedule.
+          Temporarily assign an employee to another site and shift. On those dates, their
+          phone accepts the deployed site&apos;s QR code and GPS radius automatically.
         </p>
       </div>
 
       {isAdmin && (
-        <form
-          onSubmit={handleAdd}
-          className="rounded-xl border border-zinc-200 bg-white p-6 space-y-4"
-        >
+        <form onSubmit={handleAdd} className="ui-panel p-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label htmlFor="dep-emp" className="block text-xs font-semibold text-zinc-700">
@@ -117,7 +113,7 @@ export function DeploymentsManager({
                 id="dep-emp"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                className="ui-select mt-1.5"
               >
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -135,7 +131,7 @@ export function DeploymentsManager({
                 id="dep-site"
                 value={siteId}
                 onChange={(e) => setSiteId(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                className="ui-select mt-1.5"
               >
                 {sites.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -156,7 +152,7 @@ export function DeploymentsManager({
                   required
                   value={shiftStart}
                   onChange={(e) => setShiftStart(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5 px-2.5 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
@@ -169,7 +165,7 @@ export function DeploymentsManager({
                   required
                   value={shiftEnd}
                   onChange={(e) => setShiftEnd(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5 px-2.5 font-mono text-xs tabular-nums"
                 />
               </div>
             </div>
@@ -187,7 +183,7 @@ export function DeploymentsManager({
                   setFromDate(e.target.value);
                   if (toDate < e.target.value) setToDate(e.target.value);
                 }}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                className="ui-input mt-1.5 font-mono text-xs tabular-nums"
               />
             </div>
 
@@ -202,7 +198,7 @@ export function DeploymentsManager({
                 min={fromDate}
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                className="ui-input mt-1.5 font-mono text-xs tabular-nums"
               />
             </div>
 
@@ -216,7 +212,7 @@ export function DeploymentsManager({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. Covering weekend shift"
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                className="ui-input mt-1.5"
               />
             </div>
           </div>
@@ -233,11 +229,7 @@ export function DeploymentsManager({
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
-          >
+          <button type="submit" disabled={saving} className="ui-btn-primary min-h-[40px] px-4">
             {saving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
@@ -248,15 +240,18 @@ export function DeploymentsManager({
         </form>
       )}
 
-      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-200">
+      <div className="ui-panel">
+        <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80">
           <h3 className="text-sm font-bold text-zinc-950">
-            Scheduled deployments ({deployments.length})
+            Scheduled deployments{' '}
+            <span className="ml-1.5 font-mono text-xs font-medium text-zinc-400 tabular-nums">
+              {deployments.length}
+            </span>
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 text-xs font-semibold text-zinc-500 border-b border-zinc-200">
+            <thead className="ui-table-head bg-white">
               <tr>
                 <th className="py-3 px-6">Employee</th>
                 <th className="py-3 px-4">Target site</th>
@@ -268,19 +263,19 @@ export function DeploymentsManager({
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {deployments.map((dep) => (
-                <tr key={dep.id} className="hover:bg-zinc-50">
-                  <td className="py-3.5 px-6 font-semibold text-zinc-900">
+                <tr key={dep.id} className="hover:bg-[#fafaf9] transition-colors">
+                  <td className="py-3.5 px-6 font-semibold text-zinc-950">
                     {empMap[dep.employee_id]?.fullName ?? 'Employee'}
                   </td>
                   <td className="py-3.5 px-4 text-zinc-700">
                     {siteMap[dep.site_id]?.name ?? 'Site'}
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-xs text-zinc-800 whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono text-xs text-zinc-800 whitespace-nowrap tabular-nums">
                     {dep.from_date === dep.to_date
                       ? dep.from_date
                       : `${dep.from_date} → ${dep.to_date}`}
                   </td>
-                  <td className="py-3.5 px-4 font-mono text-xs font-semibold text-zinc-900 whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono text-xs font-semibold text-zinc-950 whitespace-nowrap tabular-nums">
                     {dep.shift_start.slice(0, 5)}–{dep.shift_end.slice(0, 5)}
                   </td>
                   <td className="py-3.5 px-4 text-xs text-zinc-500">{dep.note ?? '—'}</td>
@@ -290,7 +285,7 @@ export function DeploymentsManager({
                         type="button"
                         onClick={() => void handleDelete(dep.id)}
                         aria-label="Delete deployment"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:border-red-200 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -302,7 +297,7 @@ export function DeploymentsManager({
                 <tr>
                   <td
                     colSpan={isAdmin ? 6 : 5}
-                    className="py-10 px-6 text-center text-sm text-zinc-500"
+                    className="py-12 px-6 text-center text-sm text-zinc-500"
                   >
                     No advance deployments scheduled yet.
                   </td>

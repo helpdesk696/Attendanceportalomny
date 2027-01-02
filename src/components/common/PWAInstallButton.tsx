@@ -58,7 +58,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => void handleInstall()}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 transition-colors cursor-pointer"
+        className="ui-btn-secondary min-h-[34px] px-2.5 py-1.5"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Install app</span>
@@ -72,46 +72,51 @@ export function PWAInstallButton() {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 cursor-pointer"
+          className="ui-btn-secondary min-h-[34px] px-2.5 py-1.5"
         >
           <Share className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Install app</span>
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4">
-            <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base font-bold text-zinc-950">
+          <div className="backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
+            <div className="modal-enter w-full max-w-sm rounded-2xl border border-zinc-200/90 bg-white overflow-hidden shadow-[0_24px_60px_rgba(9,9,11,0.22)]">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-zinc-200/90">
+                <h3 className="text-sm font-bold text-zinc-950">
                   Add Omnypark to iPhone
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label="Close install guide"
-                  className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-              <ol className="mt-4 space-y-2.5 text-sm text-zinc-700 list-decimal list-inside">
-                <li>
-                  Tap the <strong>Share</strong> button in Safari&apos;s bottom bar.
-                </li>
-                <li>
-                  Scroll down and tap <strong>Add to Home Screen</strong>.
-                </li>
-                <li>
-                  Tap <strong>Add</strong> in the top-right corner.
-                </li>
-              </ol>
-              <button
-                type="button"
-                onClick={() => setShowIOSGuide(false)}
-                className="mt-5 h-10 w-full rounded-lg bg-zinc-900 text-xs font-semibold text-white hover:bg-zinc-800 cursor-pointer"
-              >
-                Got it
-              </button>
+              <div className="p-5">
+                <ol className="space-y-3 text-sm leading-6 text-zinc-700 list-decimal list-inside">
+                  <li>
+                    Tap the <strong className="text-zinc-950">Share</strong> button in
+                    Safari&apos;s bottom bar.
+                  </li>
+                  <li>
+                    Scroll down and tap{' '}
+                    <strong className="text-zinc-950">Add to Home Screen</strong>.
+                  </li>
+                  <li>
+                    Tap <strong className="text-zinc-950">Add</strong> in the top-right
+                    corner.
+                  </li>
+                </ol>
+                <button
+                  type="button"
+                  onClick={() => setShowIOSGuide(false)}
+                  className="ui-btn-dark mt-5 min-h-[42px] w-full"
+                >
+                  Got it
+                </button>
+              </div>
             </div>
           </div>
         )}

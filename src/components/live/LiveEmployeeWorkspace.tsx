@@ -73,6 +73,13 @@ function formatStatusLabel(status: string): string {
   return status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function statusTextClass(status: string): string {
+  if (status === 'present') return 'text-emerald-700';
+  if (status === 'missing_punch_out' || status === 'absent') return 'text-red-700';
+  if (status === 'sick_leave' || status === 'annual_leave') return 'text-sky-700';
+  return 'text-amber-700';
+}
+
 export function LiveEmployeeWorkspace() {
   const { profile, signOut } = useAuth();
   const { time, date } = useDubaiClock();
@@ -176,52 +183,54 @@ export function LiveEmployeeWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] flex flex-col">
-      <header className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 h-16 flex items-center justify-between gap-3">
-        <img
-          src={COMPANY_LOGO_PATH}
-          alt="Omnypark Management Services LLC"
-          className="logo-crisp h-10 w-auto object-contain block"
-        />
+    <div className="min-h-screen bg-[#f7f7f5] flex flex-col">
+      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-zinc-200/90 px-4 h-16 flex items-center justify-between gap-3">
+        <div className="inline-flex items-center rounded-md bg-white py-0.5">
+          <img
+            src={COMPANY_LOGO_PATH}
+            alt="Omnypark Management Services LLC"
+            className="logo-crisp h-9 w-auto object-contain block"
+          />
+        </div>
         <div className="flex items-center gap-2">
           <PWAInstallButton />
-          <span className="font-mono text-xs font-semibold text-zinc-600 tabular-nums">
+          <span className="font-mono text-xs font-semibold text-zinc-600 tabular-nums px-1">
             {time.slice(0, 5)}
           </span>
           <button
             type="button"
             onClick={() => void signOut()}
             aria-label="Sign out"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 hover:border-zinc-300 transition-colors cursor-pointer"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-md px-4 py-6 pb-24 flex flex-col">
+      <main className="flex-1 mx-auto w-full max-w-lg px-4 py-6 pb-28 flex flex-col">
         {activeTab === 'today' && (
-          <div className="flex-1 flex flex-col justify-between gap-6">
+          <div key="today" className="panel-enter flex-1 flex flex-col justify-between gap-7">
             <div>
-              <p className="text-xs text-zinc-500">{date}</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-950">
+              <p className="text-xs font-medium text-zinc-500">{date}</p>
+              <h1 className="mt-1 text-2xl sm:text-[26px] font-bold tracking-tight text-zinc-950">
                 Hello, {firstName}
               </h1>
 
               {banner && (
                 <div
                   role="status"
-                  className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-start gap-2.5 text-xs leading-5 text-emerald-950"
+                  className="panel-enter mt-4 rounded-xl border border-emerald-200/90 bg-emerald-50/90 px-4 py-3 flex items-start gap-2.5 text-xs leading-5 text-emerald-950"
                 >
                   <CheckCircle2
-                    className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5"
+                    className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <span>{banner.message}</span>
                 </div>
               )}
 
-              <div className="mt-5 rounded-2xl bg-zinc-950 p-5 text-white">
+              <div className="mt-5 rounded-2xl border border-zinc-800/80 arch-grid-dark p-5 sm:p-6 text-white tracking-[0.01em]">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-medium text-zinc-400">
                     {openPunch ? 'Currently punched in' : "Today's scheduled shift"}
@@ -237,8 +246,8 @@ export function LiveEmployeeWorkspace() {
                   </span>
                 </div>
 
-                <div className="mt-3 flex items-center gap-2 text-lg font-bold">
-                  <MapPin className="h-4 w-4 text-zinc-400 shrink-0" aria-hidden="true" />
+                <div className="mt-3.5 flex items-center gap-2 text-lg sm:text-xl font-bold tracking-[-0.02em]">
+                  <MapPin className="h-4 w-4 text-emerald-400/90 shrink-0" aria-hidden="true" />
                   <span className="truncate">
                     {loading
                       ? 'Loading site…'
@@ -246,20 +255,20 @@ export function LiveEmployeeWorkspace() {
                         (todaySchedule?.isOff ? 'Day off today' : 'Assigned site pending')}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-zinc-400">
+                <p className="mt-1.5 font-mono text-[11px] text-zinc-400">
                   {profile?.username} · {APP_TIMEZONE}
                 </p>
 
-                <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
-                  <div>
+                <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 divide-x divide-white/10">
+                  <div className="pr-4">
                     <p className="text-[11px] text-zinc-400">Punch in</p>
-                    <p className="mt-1 font-mono text-xl font-bold tabular-nums">
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
                       {formatDubaiTime(todayLatest?.punch_in_at ?? null)}
                     </p>
                   </div>
-                  <div>
+                  <div className="pl-4">
                     <p className="text-[11px] text-zinc-400">Punch out</p>
-                    <p className="mt-1 font-mono text-xl font-bold tabular-nums">
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
                       {formatDubaiTime(todayLatest?.punch_out_at ?? null)}
                     </p>
                   </div>
@@ -267,34 +276,43 @@ export function LiveEmployeeWorkspace() {
               </div>
             </div>
 
-            <div>
+            <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setBanner(null);
                   setScannerOpen(true);
                 }}
-                className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-5 py-3.5 text-base font-semibold text-white hover:bg-emerald-800 active:scale-[0.99] transition-all cursor-pointer"
+                className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-5 py-3.5 text-base font-semibold text-white hover:bg-emerald-800 active:scale-[0.985] transition-[background-color,transform] duration-150 cursor-pointer"
               >
                 <QrCode className="h-5 w-5" aria-hidden="true" />
                 <span>{openPunch ? 'Scan QR to punch out' : 'Scan QR to punch in'}</span>
               </button>
-              <p className="mt-2.5 text-center text-xs text-zinc-500">
-                Camera and GPS check run automatically
+              <p className="text-center text-xs text-zinc-500">
+                Camera and GPS verification run automatically
               </p>
             </div>
           </div>
         )}
 
         {activeTab === 'history' && (
-          <div className="flex-1 flex flex-col">
-            <h1 className="text-xl font-bold text-zinc-950">My history</h1>
-            <p className="mt-1 text-xs text-zinc-500">
-              Read-only record of your recent punches and hours worked.
-            </p>
+          <div key="history" className="panel-enter flex-1 flex flex-col">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h1 className="text-xl font-bold text-zinc-950">My history</h1>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Read-only record of your recent punches and hours worked.
+                </p>
+              </div>
+              {history.length > 0 && (
+                <span className="font-mono text-xs text-zinc-500 tabular-nums shrink-0">
+                  {history.length} {history.length === 1 ? 'entry' : 'entries'}
+                </span>
+              )}
+            </div>
 
             {history.length === 0 ? (
-              <div className="mt-6 flex-1 rounded-2xl border border-dashed border-zinc-300 bg-white p-8 flex flex-col items-center justify-center text-center">
+              <div className="mt-6 flex-1 rounded-xl border border-dashed border-zinc-300 bg-white p-8 flex flex-col items-center justify-center text-center">
                 <CalendarDays className="h-9 w-9 text-zinc-300" aria-hidden="true" />
                 <p className="mt-3 text-sm font-semibold text-zinc-800">
                   No punches recorded yet
@@ -305,37 +323,28 @@ export function LiveEmployeeWorkspace() {
                 </p>
               </div>
             ) : (
-              <div className="mt-5 space-y-3">
+              <div className="mt-5 ui-panel divide-y divide-zinc-200/80">
                 {history.map((row) => (
-                  <div
-                    key={row.id}
-                    className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="font-mono text-xs font-bold text-zinc-950 tabular-nums">
+                  <div key={row.id} className="px-4 py-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-xs font-semibold text-zinc-950 tabular-nums">
                           {row.shift_date}
                         </p>
-                        <p className="text-xs text-zinc-600">
+                        <p className="mt-0.5 text-xs text-zinc-600 truncate">
                           {sites[row.site_id]?.name ?? 'Site'}
                           {row.is_manual ? ' · Manual' : ''}
                           {row.schedule_source === 'deployment' ? ' · Deployed' : ''}
                         </p>
                       </div>
                       <span
-                        className={`text-xs font-semibold ${
-                          row.status === 'present'
-                            ? 'text-emerald-700'
-                            : row.status === 'missing_punch_out' || row.status === 'absent'
-                              ? 'text-red-700'
-                              : 'text-amber-700'
-                        }`}
+                        className={`text-xs font-semibold shrink-0 ${statusTextClass(row.status)}`}
                       >
                         {formatStatusLabel(row.status)}
                       </span>
                     </div>
 
-                    <div className="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs font-mono tabular-nums text-zinc-700">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums text-zinc-600">
                       <span>
                         In {formatDubaiTime(row.punch_in_at)} · Out{' '}
                         {formatDubaiTime(row.punch_out_at)}
@@ -355,32 +364,50 @@ export function LiveEmployeeWorkspace() {
         )}
 
         {activeTab === 'schedule' && (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-zinc-200 bg-white p-4">
-              <p className="text-sm font-bold text-zinc-950">{profile?.fullName}</p>
-              <p className="mt-0.5 font-mono text-xs text-zinc-500">{profile?.username}</p>
+          <div key="schedule" className="panel-enter space-y-4">
+            <div className="ui-panel px-4 py-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-zinc-950 truncate">{profile?.fullName}</p>
+                <p className="mt-0.5 font-mono text-xs text-zinc-500 truncate">
+                  {profile?.username}
+                </p>
+              </div>
+              <span className="font-mono text-[11px] font-medium text-zinc-500 shrink-0">
+                {APP_TIMEZONE}
+              </span>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-100 overflow-hidden">
+            <div className="ui-panel divide-y divide-zinc-200/80">
               {DAY_NAMES.map((dayLabel, weekdayIdx) => {
                 const row = schedules.find((s) => s.weekday === weekdayIdx);
                 const rowSite = row?.siteId ? sites[row.siteId] : null;
+                const isToday = weekdayIdx === todayWeekday;
                 return (
                   <div
                     key={dayLabel}
-                    className={`flex items-center justify-between px-4 py-3 text-xs ${
-                      weekdayIdx === todayWeekday ? 'bg-zinc-50' : ''
+                    className={`flex items-center justify-between gap-3 px-4 py-3 text-xs ${
+                      isToday ? 'bg-[#f4f4f2]' : ''
                     }`}
                   >
-                    <span className="font-semibold text-zinc-900 w-10">{dayLabel}</span>
-                    <span className={row?.isOff || !row ? 'text-zinc-400' : 'text-zinc-700'}>
+                    <span
+                      className={`font-semibold w-12 shrink-0 ${
+                        isToday ? 'text-emerald-800' : 'text-zinc-900'
+                      }`}
+                    >
+                      {dayLabel}
+                    </span>
+                    <span
+                      className={`flex-1 truncate ${
+                        row?.isOff || !row ? 'text-zinc-400' : 'text-zinc-700'
+                      }`}
+                    >
                       {loading
                         ? 'Loading…'
                         : row?.isOff
                           ? 'Weekly off'
                           : rowSite?.name ?? '—'}
                     </span>
-                    <span className="font-mono font-semibold text-zinc-900 tabular-nums">
+                    <span className="font-mono font-semibold text-zinc-950 tabular-nums shrink-0">
                       {loading
                         ? '—'
                         : row?.isOff || !row
@@ -395,7 +422,7 @@ export function LiveEmployeeWorkspace() {
             <button
               type="button"
               onClick={() => void signOut()}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white text-sm font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+              className="ui-btn-secondary min-h-[44px] w-full text-sm"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>Sign out</span>
@@ -405,10 +432,10 @@ export function LiveEmployeeWorkspace() {
       </main>
 
       <nav
-        className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-zinc-200 h-16"
+        className="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-sm border-t border-zinc-200/90"
         aria-label="Employee navigation"
       >
-        <div className="mx-auto max-w-md grid grid-cols-3 h-full">
+        <div className="mx-auto max-w-lg grid grid-cols-3 h-16">
           {(
             [
               { id: 'today', label: 'Today', icon: Clock },
@@ -423,11 +450,20 @@ export function LiveEmployeeWorkspace() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold cursor-pointer ${
-                  active ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-800'
+                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  active ? 'text-zinc-950' : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                <Icon className="h-5 w-5" aria-hidden="true" />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 inset-x-8 h-[2px] bg-zinc-950"
+                  />
+                )}
+                <Icon
+                  className={`h-5 w-5 ${active ? 'text-emerald-700' : ''}`}
+                  aria-hidden="true"
+                />
                 <span>{tab.label}</span>
               </button>
             );

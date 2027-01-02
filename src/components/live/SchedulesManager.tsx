@@ -105,12 +105,12 @@ export function SchedulesManager({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
             Weekly schedules
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Edit any employee&apos;s normal weekday shift or weekly off. Night shifts
-            (e.g. 19:00–07:00) belong to the day they start.
+            Configure each employee&apos;s regular shift or weekly off. Overnight shifts
+            (e.g. 19:00–07:00) belong to the day they begin.
           </p>
         </div>
 
@@ -118,7 +118,7 @@ export function SchedulesManager({
           aria-label="Choose employee schedule"
           value={selectedEmpId}
           onChange={(e) => setSelectedEmpId(e.target.value)}
-          className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-900 focus:border-zinc-900 focus:outline-none"
+          className="ui-select sm:w-64 font-medium"
         >
           {employees.map((emp) => (
             <option key={emp.id} value={emp.id}>
@@ -128,28 +128,25 @@ export function SchedulesManager({
         </select>
       </div>
 
-      <form
-        onSubmit={handleSave}
-        className="rounded-xl border border-zinc-200 bg-white overflow-hidden"
-      >
+      <form onSubmit={handleSave} className="ui-panel">
         <div className="divide-y divide-zinc-100">
           {drafts.map((row) => (
             <div
               key={row.weekday}
-              className="grid gap-3 px-6 py-3.5 sm:grid-cols-12 sm:items-center"
+              className="grid gap-3 px-6 py-3.5 sm:grid-cols-12 sm:items-center hover:bg-[#fafaf9] transition-colors"
             >
-              <div className="sm:col-span-2 font-semibold text-sm text-zinc-900">
+              <div className="sm:col-span-2 font-semibold text-sm text-zinc-950">
                 {DAY_NAMES[row.weekday]}
               </div>
 
               <div className="sm:col-span-2">
-                <label className="inline-flex items-center gap-2 text-xs text-zinc-700">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
                   <input
                     type="checkbox"
                     disabled={!isAdmin}
                     checked={row.isOff}
                     onChange={(e) => updateRow(row.weekday, { isOff: e.target.checked })}
-                    className="rounded border-zinc-300"
+                    className="rounded border-zinc-300 accent-emerald-700"
                   />
                   <span>Weekly off</span>
                 </label>
@@ -161,7 +158,7 @@ export function SchedulesManager({
                   disabled={!isAdmin || row.isOff}
                   value={row.siteId}
                   onChange={(e) => updateRow(row.weekday, { siteId: e.target.value })}
-                  className="h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-xs text-zinc-900 disabled:bg-zinc-100 disabled:text-zinc-400"
+                  className="ui-input-sm w-full"
                 >
                   {sites.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -178,7 +175,7 @@ export function SchedulesManager({
                   disabled={!isAdmin || row.isOff}
                   value={row.shiftStart}
                   onChange={(e) => updateRow(row.weekday, { shiftStart: e.target.value })}
-                  className="h-9 rounded-lg border border-zinc-300 px-2.5 font-mono text-xs text-zinc-900 disabled:bg-zinc-100 disabled:text-zinc-400"
+                  className="ui-input-sm font-mono tabular-nums"
                 />
                 <input
                   type="time"
@@ -186,7 +183,7 @@ export function SchedulesManager({
                   disabled={!isAdmin || row.isOff}
                   value={row.shiftEnd}
                   onChange={(e) => updateRow(row.weekday, { shiftEnd: e.target.value })}
-                  className="h-9 rounded-lg border border-zinc-300 px-2.5 font-mono text-xs text-zinc-900 disabled:bg-zinc-100 disabled:text-zinc-400"
+                  className="ui-input-sm font-mono tabular-nums"
                 />
               </div>
             </div>
@@ -194,7 +191,7 @@ export function SchedulesManager({
         </div>
 
         {isAdmin && (
-          <div className="px-6 py-4 border-t border-zinc-200 bg-zinc-50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="px-6 py-4 border-t border-zinc-200/80 bg-[#fafaf9] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-xs font-medium">
               {feedback && (
                 <span
@@ -206,11 +203,7 @@ export function SchedulesManager({
                 </span>
               )}
             </div>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="ui-btn-primary px-4">
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (

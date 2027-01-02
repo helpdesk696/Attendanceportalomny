@@ -112,23 +112,20 @@ export function SettingsEditor({ settings, isAdmin, onRefresh }: SettingsEditorP
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+        <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
           Rules &amp; settings
         </h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Time zone: <strong>{form.timezone}</strong>. Changes apply immediately to future
-          QR punches and manual entries.
+          Time zone: <strong className="text-zinc-900">{form.timezone}</strong>. Updates
+          apply immediately to future QR punches and manual entries.
         </p>
       </div>
 
-      <form
-        onSubmit={handleSave}
-        className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-100 overflow-hidden"
-      >
+      <form onSubmit={handleSave} className="ui-panel divide-y divide-zinc-100">
         {fields.map((f) => (
           <div
             key={f.key}
-            className="flex flex-col gap-2 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-2 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-[#fafaf9] transition-colors"
           >
             <label htmlFor={`set-${f.key}`} className="text-sm text-zinc-700">
               {f.label}
@@ -140,12 +137,12 @@ export function SettingsEditor({ settings, isAdmin, onRefresh }: SettingsEditorP
               disabled={!isAdmin}
               value={String(form[f.key])}
               onChange={(e) => setNum(f.key, e.target.value)}
-              className="h-9 w-28 rounded-lg border border-zinc-300 px-3 text-right font-mono text-sm font-semibold text-zinc-950 disabled:bg-zinc-100"
+              className="ui-input-sm w-28 text-right font-mono text-sm font-semibold tabular-nums"
             />
           </div>
         ))}
 
-        <div className="flex items-center justify-between px-6 py-3.5">
+        <div className="flex items-center justify-between px-6 py-3.5 hover:bg-[#fafaf9] transition-colors">
           <span className="text-sm text-zinc-700">
             Cap worked hours at scheduled shift start / end
           </span>
@@ -159,12 +156,12 @@ export function SettingsEditor({ settings, isAdmin, onRefresh }: SettingsEditorP
                 cap_worked_at_shift_end: e.target.checked,
               }))
             }
-            className="h-4 w-4 rounded border-zinc-300"
+            className="h-4 w-4 rounded border-zinc-300 accent-emerald-700"
           />
         </div>
 
         {isAdmin && (
-          <div className="px-6 py-4 bg-zinc-50 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="px-6 py-4 bg-[#fafaf9] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-xs font-medium">
               {feedback && (
                 <span
@@ -176,11 +173,7 @@ export function SettingsEditor({ settings, isAdmin, onRefresh }: SettingsEditorP
                 </span>
               )}
             </div>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="ui-btn-primary px-4">
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (

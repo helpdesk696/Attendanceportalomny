@@ -309,12 +309,12 @@ export function AccountsManager({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
             Accounts &amp; logins
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Create logins for staff, HR, and each site&apos;s Branch QR display. Every new
-            account is forced to choose a private password on first login.
+            Manage logins for staff, HR, and Branch QR displays. New accounts set a private
+            password on first sign-in.
           </p>
         </div>
 
@@ -323,7 +323,7 @@ export function AccountsManager({
             <button
               type="button"
               onClick={() => openCreateModal('new-employee')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              className="ui-btn-primary"
             >
               <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>New employee</span>
@@ -331,7 +331,7 @@ export function AccountsManager({
             <button
               type="button"
               onClick={() => openCreateModal('branch_screen')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 cursor-pointer"
+              className="ui-btn-secondary"
             >
               <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Branch QR login</span>
@@ -339,7 +339,7 @@ export function AccountsManager({
             <button
               type="button"
               onClick={() => openCreateModal('hr')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 cursor-pointer"
+              className="ui-btn-secondary"
             >
               <Shield className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add HR login</span>
@@ -349,7 +349,7 @@ export function AccountsManager({
       </div>
 
       {!isAdmin && (
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-xs text-zinc-600">
+        <div className="ui-panel px-4 py-3 text-xs text-zinc-600">
           You are signed in as HR (read-only). Only Admin accounts can create logins, reset
           passwords, or deactivate staff.
         </div>
@@ -411,16 +411,17 @@ export function AccountsManager({
       )}
 
       {isAdmin && unlinkedEmployees.length > 0 && (
-        <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-          <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-sm font-bold text-zinc-950">
-                Seeded staff without a login yet ({unlinkedEmployees.length})
-              </h3>
-              <p className="mt-0.5 text-xs text-zinc-500">
-                Click Create login next to any employee to link their existing schedule.
-              </p>
-            </div>
+        <div className="ui-panel">
+          <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80">
+            <h3 className="text-sm font-bold text-zinc-950">
+              Staff without a login yet{' '}
+              <span className="ml-1.5 font-mono text-xs font-medium text-zinc-400 tabular-nums">
+                {unlinkedEmployees.length}
+              </span>
+            </h3>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Create a login next to any employee to link their existing schedule.
+            </p>
           </div>
 
           <div className="divide-y divide-zinc-100">
@@ -429,10 +430,10 @@ export function AccountsManager({
               return (
                 <div
                   key={emp.id}
-                  className="flex flex-col gap-2 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-zinc-50"
+                  className="flex flex-col gap-2 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-[#fafaf9] transition-colors"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900">{emp.fullName}</p>
+                    <p className="text-sm font-semibold text-zinc-950">{emp.fullName}</p>
                     <p className="text-xs text-zinc-500">
                       <span className="font-mono">{emp.username}</span> ·{' '}
                       {site?.name ?? 'Site'}
@@ -442,7 +443,7 @@ export function AccountsManager({
                   <button
                     type="button"
                     onClick={() => openCreateModal('existing-employee', emp)}
-                    className="inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 transition-colors shrink-0 cursor-pointer"
+                    className="ui-btn-secondary min-h-[34px] shrink-0"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Create login</span>
@@ -454,21 +455,22 @@ export function AccountsManager({
         </div>
       )}
 
-      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="ui-panel">
+        <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-sm font-bold text-zinc-950">
-            Active &amp; inactive accounts ({filteredProfiles.length})
+            Accounts{' '}
+            <span className="ml-1.5 font-mono text-xs font-medium text-zinc-400 tabular-nums">
+              {filteredProfiles.length}
+            </span>
           </h3>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="ui-segmented flex-wrap">
             {(['all', 'admin', 'hr', 'employee', 'branch_screen'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRoleFilter(r)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  roleFilter === r
-                    ? 'bg-zinc-900 text-white'
-                    : 'bg-zinc-100 text-zinc-600 hover:text-zinc-950'
+                className={`ui-segmented-btn px-2.5 py-1 ${
+                  roleFilter === r ? 'ui-segmented-active' : 'ui-segmented-idle'
                 }`}
               >
                 {r === 'all' ? 'All' : ROLE_LABELS[r]}
@@ -479,7 +481,7 @@ export function AccountsManager({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 text-xs font-semibold text-zinc-500 border-b border-zinc-200">
+            <thead className="ui-table-head bg-white">
               <tr>
                 <th className="py-3 px-6">User</th>
                 <th className="py-3 px-4">Role</th>
@@ -499,9 +501,9 @@ export function AccountsManager({
                     : 'All sites';
 
                 return (
-                  <tr key={acc.id} className="hover:bg-zinc-50 transition-colors">
+                  <tr key={acc.id} className="hover:bg-[#fafaf9] transition-colors">
                     <td className="py-3.5 px-6">
-                      <p className="font-semibold text-zinc-900">
+                      <p className="font-semibold text-zinc-950">
                         {acc.fullName}
                         {isSelf && (
                           <span className="ml-2 text-xs font-medium text-emerald-700">
@@ -534,7 +536,7 @@ export function AccountsManager({
                             type="button"
                             onClick={() => openEditModal(acc)}
                             title="Edit account"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -542,7 +544,7 @@ export function AccountsManager({
                             type="button"
                             onClick={() => openResetModal(acc)}
                             title="Reset password"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
                           >
                             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -551,7 +553,7 @@ export function AccountsManager({
                               type="button"
                               onClick={() => void handleToggleActive(acc)}
                               title={acc.isActive ? 'Deactivate account' : 'Reactivate account'}
-                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                                 acc.isActive
                                   ? 'border-zinc-200 bg-white text-zinc-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700'
                                   : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
@@ -574,7 +576,7 @@ export function AccountsManager({
                 <tr>
                   <td
                     colSpan={isAdmin ? 5 : 4}
-                    className="py-10 px-6 text-center text-sm text-zinc-500"
+                    className="py-12 px-6 text-center text-sm text-zinc-500"
                   >
                     No accounts match this filter yet.
                   </td>
@@ -587,10 +589,10 @@ export function AccountsManager({
 
       {/* Create User Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 backdrop-blur-[2px] p-4 backdrop-enter">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200/90 bg-white p-6 modal-enter">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="text-lg font-bold text-zinc-950">
+              <h3 className="text-lg font-bold tracking-[-0.02em] text-zinc-950">
                 {createMode === 'existing-employee' && 'Create employee login'}
                 {createMode === 'new-employee' && 'Add new employee & login'}
                 {createMode === 'branch_screen' && 'Create Branch QR login'}
@@ -628,7 +630,7 @@ export function AccountsManager({
                         setFullName(`${site.name} Screen`);
                       }
                     }}
-                    className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                    className="ui-select mt-1.5"
                   >
                     {sites.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -652,7 +654,7 @@ export function AccountsManager({
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5"
                 />
               </div>
 
@@ -671,8 +673,8 @@ export function AccountsManager({
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   placeholder="e.g. stewart.robles"
-                  className={`mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none ${
-                    createMode === 'existing-employee' ? 'bg-zinc-100 text-zinc-600' : ''
+                  className={`ui-input mt-1.5 font-mono ${
+                    createMode === 'existing-employee' ? 'bg-zinc-50 text-zinc-600' : ''
                   }`}
                 />
               </div>
@@ -690,7 +692,7 @@ export function AccountsManager({
                       id="create-primary-site"
                       value={primarySiteId}
                       onChange={(e) => setPrimarySiteId(e.target.value)}
-                      className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                      className="ui-select mt-1.5"
                     >
                       {sites.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -699,12 +701,12 @@ export function AccountsManager({
                       ))}
                     </select>
                   </div>
-                  <label className="flex items-center gap-2 text-xs text-zinc-700">
+                  <label className="flex items-center gap-2 text-xs text-zinc-700 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isReliever}
                       onChange={(e) => setIsReliever(e.target.checked)}
-                      className="rounded border-zinc-300"
+                      className="rounded border-zinc-300 accent-emerald-700"
                     />
                     <span>Reliever (works multiple sites)</span>
                   </label>
@@ -734,9 +736,9 @@ export function AccountsManager({
                   required
                   value={tempPassword}
                   onChange={(e) => setTempPassword(e.target.value)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5 font-mono"
                 />
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1.5 text-[11px] text-zinc-500">
                   User must replace this with a private password on first login.
                 </p>
               </div>
@@ -751,14 +753,14 @@ export function AccountsManager({
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="min-h-[38px] rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  className="ui-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+                  className="ui-btn-primary px-4"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Create account</span>
@@ -771,14 +773,14 @@ export function AccountsManager({
 
       {/* Reset Password Modal */}
       {resetTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-zinc-950">Reset password</h3>
-            <p className="mt-1 text-xs text-zinc-500">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 backdrop-blur-[2px] p-4 backdrop-enter">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200/90 bg-white p-6 modal-enter">
+            <h3 className="text-lg font-bold tracking-[-0.02em] text-zinc-950">Reset password</h3>
+            <p className="mt-1 text-xs leading-5 text-zinc-500">
               Set a new temporary password for{' '}
-              <strong className="text-zinc-900">{resetTarget.fullName}</strong> (
-              <span className="font-mono">{resetTarget.username}</span>). They will be
-              forced to change it on next sign-in.
+              <strong className="text-zinc-900">{resetTarget.fullName}</strong> ·{' '}
+              <span className="font-mono">{resetTarget.username}</span>. They will be forced
+              to change it on next sign-in.
             </p>
             <form onSubmit={handleResetSubmit} className="mt-5 space-y-4">
               <div>
@@ -804,7 +806,7 @@ export function AccountsManager({
                   required
                   value={resetPasswordVal}
                   onChange={(e) => setResetPasswordVal(e.target.value)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5 font-mono"
                 />
               </div>
 
@@ -818,14 +820,14 @@ export function AccountsManager({
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="min-h-[38px] rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  className="ui-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
+                  className="ui-btn-dark px-4"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Reset password</span>
@@ -838,9 +840,9 @@ export function AccountsManager({
 
       {/* Edit User Modal */}
       {editTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-zinc-950">Edit account</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 backdrop-blur-[2px] p-4 backdrop-enter">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-200/90 bg-white p-6 modal-enter">
+            <h3 className="text-lg font-bold tracking-[-0.02em] text-zinc-950">Edit account</h3>
             <p className="mt-1 font-mono text-xs text-zinc-500">{editTarget.username}</p>
             <form onSubmit={handleEditSubmit} className="mt-5 space-y-4">
               <div>
@@ -856,7 +858,7 @@ export function AccountsManager({
                   required
                   value={editFullName}
                   onChange={(e) => setEditFullName(e.target.value)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:outline-none"
+                  className="ui-input mt-1.5"
                 />
               </div>
 
@@ -872,7 +874,7 @@ export function AccountsManager({
                   value={editRole}
                   disabled={editTarget.id === currentUser?.id}
                   onChange={(e) => setEditRole(e.target.value as UserRole)}
-                  className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 disabled:bg-zinc-100 focus:border-zinc-900 focus:outline-none"
+                  className="ui-select mt-1.5"
                 >
                   {(['employee', 'hr', 'branch_screen', 'admin'] as const).map((r) => (
                     <option key={r} value={r}>
@@ -894,7 +896,7 @@ export function AccountsManager({
                     id="edit-assigned-site"
                     value={editAssignedSiteId}
                     onChange={(e) => setEditAssignedSiteId(e.target.value)}
-                    className="mt-1.5 block h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                    className="ui-select mt-1.5"
                   >
                     {sites.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -915,14 +917,14 @@ export function AccountsManager({
                 <button
                   type="button"
                   onClick={() => setEditTarget(null)}
-                  className="min-h-[38px] rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  className="ui-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
+                  className="ui-btn-dark px-4"
                 >
                   {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save changes</span>

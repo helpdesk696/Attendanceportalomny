@@ -187,23 +187,23 @@ export function ManualCorrectionsLog({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
             Manual entries &amp; audit log
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Add attendance for Omnypark Office direct visits or staff with lost/damaged
-            phones. Every change is tagged <strong>Manual</strong> and saved permanently in
+            Record Omnypark Office visits or lost/damaged phone entries. Every update is
+            tagged <strong className="text-zinc-900">Manual</strong> and kept permanently in
             the audit log.
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-lg bg-zinc-200/70 p-1 w-fit">
+        <div className="ui-segmented w-fit shrink-0">
           {isAdmin && (
             <button
               type="button"
               onClick={() => setSubTab('manual')}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                subTab === 'manual' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600'
+              className={`ui-segmented-btn ${
+                subTab === 'manual' ? 'ui-segmented-active' : 'ui-segmented-idle'
               }`}
             >
               Manual entry
@@ -212,8 +212,8 @@ export function ManualCorrectionsLog({
           <button
             type="button"
             onClick={() => setSubTab('audit')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              subTab === 'audit' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600'
+            className={`ui-segmented-btn ${
+              subTab === 'audit' ? 'ui-segmented-active' : 'ui-segmented-idle'
             }`}
           >
             Audit log ({auditLogs.length})
@@ -221,8 +221,8 @@ export function ManualCorrectionsLog({
           <button
             type="button"
             onClick={() => setSubTab('attempts')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              subTab === 'attempts' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600'
+            className={`ui-segmented-btn ${
+              subTab === 'attempts' ? 'ui-segmented-active' : 'ui-segmented-idle'
             }`}
           >
             Scan log ({punchAttempts.length})
@@ -231,12 +231,9 @@ export function ManualCorrectionsLog({
       </div>
 
       {subTab === 'manual' && isAdmin && (
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-xl border border-zinc-200 bg-white p-6 space-y-5 max-w-3xl"
-        >
+        <form onSubmit={handleSubmit} className="ui-panel p-6 space-y-5 max-w-3xl">
           {prefill && (
-            <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-700">
+            <div className="rounded-lg border border-zinc-200/90 bg-[#fafaf9] px-3.5 py-2.5 text-xs text-zinc-700 leading-5">
               Correcting attendance for{' '}
               <strong className="text-zinc-950">
                 {empMap[prefill.employeeId]?.fullName ?? 'employee'}
@@ -246,8 +243,8 @@ export function ManualCorrectionsLog({
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2 text-[11px]">
-            <span className="text-zinc-500 font-medium self-center mr-1">Quick reason:</span>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <span className="text-zinc-500 font-medium self-center mr-1">Quick reason</span>
             {[
               'Direct site visit (Omnypark Office)',
               'Lost phone',
@@ -258,7 +255,7 @@ export function ManualCorrectionsLog({
                 key={preset}
                 type="button"
                 onClick={() => setReason(preset)}
-                className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                className="ui-btn-secondary min-h-[28px] px-2.5 py-1 text-[11px]"
               >
                 {preset}
               </button>
@@ -274,7 +271,7 @@ export function ManualCorrectionsLog({
                 id="man-emp"
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
+                className="ui-select mt-1.5"
               >
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -292,7 +289,7 @@ export function ManualCorrectionsLog({
                 id="man-site"
                 value={siteId}
                 onChange={(e) => setSiteId(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
+                className="ui-select mt-1.5"
               >
                 {sites.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -315,7 +312,7 @@ export function ManualCorrectionsLog({
                   setFromDate(e.target.value);
                   if (toDate < e.target.value) setToDate(e.target.value);
                 }}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                className="ui-input mt-1.5 font-mono text-xs tabular-nums"
               />
             </div>
 
@@ -330,7 +327,7 @@ export function ManualCorrectionsLog({
                 min={fromDate}
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                className="ui-input mt-1.5 font-mono text-xs tabular-nums"
               />
             </div>
 
@@ -343,7 +340,7 @@ export function ManualCorrectionsLog({
                 type="time"
                 value={punchInHHMM}
                 onChange={(e) => setPunchInHHMM(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                className="ui-input mt-1.5 font-mono text-xs tabular-nums"
               />
             </div>
 
@@ -356,7 +353,7 @@ export function ManualCorrectionsLog({
                 type="time"
                 value={punchOutHHMM}
                 onChange={(e) => setPunchOutHHMM(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-xs text-zinc-950"
+                className="ui-input mt-1.5 font-mono text-xs tabular-nums"
               />
             </div>
 
@@ -368,7 +365,7 @@ export function ManualCorrectionsLog({
                 id="man-status"
                 value={statusOverride}
                 onChange={(e) => setStatusOverride(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900"
+                className="ui-select mt-1.5"
               >
                 <option value="">Auto-calculate from times</option>
                 <option value="present">Present</option>
@@ -392,7 +389,7 @@ export function ManualCorrectionsLog({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Explain why this manual entry is needed…"
-                className="mt-1.5 h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm text-zinc-950"
+                className="ui-input mt-1.5"
               />
             </div>
           </div>
@@ -409,11 +406,7 @@ export function ManualCorrectionsLog({
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-emerald-700 px-5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
-          >
+          <button type="submit" disabled={saving} className="ui-btn-primary min-h-[42px] px-5">
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
@@ -425,15 +418,15 @@ export function ManualCorrectionsLog({
       )}
 
       {subTab === 'audit' && (
-        <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-          <div className="px-6 py-4 border-b border-zinc-200">
+        <div className="ui-panel">
+          <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80">
             <h3 className="text-sm font-bold text-zinc-950">
               Immutable audit log (read-only)
             </h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 font-semibold text-zinc-500 border-b border-zinc-200">
+              <thead className="ui-table-head bg-white">
                 <tr>
                   <th className="py-3 px-6">Time</th>
                   <th className="py-3 px-4">Actor</th>
@@ -443,11 +436,11 @@ export function ManualCorrectionsLog({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-zinc-50">
-                    <td className="py-3 px-6 font-mono text-zinc-600 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-[#fafaf9] transition-colors">
+                    <td className="py-3 px-6 font-mono text-zinc-600 whitespace-nowrap tabular-nums">
                       {formatDubaiDateTime(log.created_at)}
                     </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-zinc-900">
+                    <td className="py-3 px-4 font-mono font-semibold text-zinc-950">
                       {log.actor_username}
                     </td>
                     <td className="py-3 px-4 text-zinc-700">
@@ -458,7 +451,7 @@ export function ManualCorrectionsLog({
                 ))}
                 {auditLogs.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="py-10 text-center text-zinc-500">
+                    <td colSpan={4} className="py-12 text-center text-zinc-500">
                       No audit entries yet.
                     </td>
                   </tr>
@@ -470,13 +463,13 @@ export function ManualCorrectionsLog({
       )}
 
       {subTab === 'attempts' && (
-        <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
-          <div className="px-6 py-4 border-b border-zinc-200">
+        <div className="ui-panel">
+          <div className="px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80">
             <h3 className="text-sm font-bold text-zinc-950">Recent QR scan log</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 font-semibold text-zinc-500 border-b border-zinc-200">
+              <thead className="ui-table-head bg-white">
                 <tr>
                   <th className="py-3 px-6">Time</th>
                   <th className="py-3 px-4">Employee</th>
@@ -487,11 +480,11 @@ export function ManualCorrectionsLog({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {punchAttempts.map((a) => (
-                  <tr key={a.id} className="hover:bg-zinc-50">
-                    <td className="py-3 px-6 font-mono text-zinc-600 whitespace-nowrap">
+                  <tr key={a.id} className="hover:bg-[#fafaf9] transition-colors">
+                    <td className="py-3 px-6 font-mono text-zinc-600 whitespace-nowrap tabular-nums">
                       {formatDubaiDateTime(a.created_at)}
                     </td>
-                    <td className="py-3 px-4 font-medium text-zinc-900">
+                    <td className="py-3 px-4 font-medium text-zinc-950">
                       {a.employee_id ? empMap[a.employee_id]?.fullName ?? 'Staff' : '—'}
                     </td>
                     <td className="py-3 px-4 text-zinc-700">
@@ -508,7 +501,7 @@ export function ManualCorrectionsLog({
                     >
                       {a.outcome.replace(/_/g, ' ')}
                     </td>
-                    <td className="py-3 px-6 text-zinc-600">
+                    <td className="py-3 px-6 text-zinc-600 tabular-nums">
                       {a.reason ?? '—'}
                       {a.distance_m != null && ` (${Math.round(a.distance_m)}m away)`}
                       {a.gps_accuracy_m != null && ` · ±${Math.round(a.gps_accuracy_m)}m`}
@@ -517,7 +510,7 @@ export function ManualCorrectionsLog({
                 ))}
                 {punchAttempts.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-zinc-500">
+                    <td colSpan={5} className="py-12 text-center text-zinc-500">
                       No scan attempts recorded yet.
                     </td>
                   </tr>

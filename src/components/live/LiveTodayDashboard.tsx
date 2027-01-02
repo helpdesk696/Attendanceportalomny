@@ -215,38 +215,40 @@ export function LiveTodayDashboard({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h2 className="text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-zinc-950">
             {isToday ? 'Live attendance' : 'Attendance history'}
           </h2>
           <p className="mt-1 text-sm text-zinc-500">
-            Showing <span className="font-mono font-semibold text-zinc-900">{selectedDate}</span>{' '}
-            (Asia/Dubai). See active, late, and overtime staff across every site.
+            <span className="font-mono text-xs font-semibold text-zinc-900 tabular-nums">
+              {selectedDate}
+            </span>{' '}
+            · Asia/Dubai — active, late, overtime, absent, and leave status across all sites.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedDate(todayKey)}
-            className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-              isToday
-                ? 'bg-zinc-900 text-white border-zinc-900'
-                : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
-            }`}
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedDate(addDays(todayKey, -1))}
-            className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-              selectedDate === addDays(todayKey, -1)
-                ? 'bg-zinc-900 text-white border-zinc-900'
-                : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
-            }`}
-          >
-            Yesterday
-          </button>
+          <div className="ui-segmented">
+            <button
+              type="button"
+              onClick={() => setSelectedDate(todayKey)}
+              className={`ui-segmented-btn ${
+                isToday ? 'ui-segmented-active' : 'ui-segmented-idle'
+              }`}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedDate(addDays(todayKey, -1))}
+              className={`ui-segmented-btn ${
+                selectedDate === addDays(todayKey, -1)
+                  ? 'ui-segmented-active'
+                  : 'ui-segmented-idle'
+              }`}
+            >
+              Yesterday
+            </button>
+          </div>
           <div className="relative flex items-center">
             <Calendar
               className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-zinc-400"
@@ -260,14 +262,14 @@ export function LiveTodayDashboard({
               onChange={(e) => {
                 if (e.target.value) setSelectedDate(e.target.value);
               }}
-              className="h-[38px] rounded-lg border border-zinc-200 bg-white pl-9 pr-3 font-mono text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:outline-none"
+              className="ui-input-sm pl-9 pr-3 font-mono font-semibold text-zinc-800"
             />
           </div>
           <select
             aria-label="Filter by site"
             value={siteFilter}
             onChange={(e) => setSiteFilter(e.target.value)}
-            className="h-[38px] rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 focus:border-zinc-900 focus:outline-none"
+            className="ui-input-sm font-semibold text-zinc-700"
           >
             <option value="all">All sites</option>
             {sites.map((s) => (
@@ -279,14 +281,14 @@ export function LiveTodayDashboard({
         </div>
       </div>
 
-      {/* Interactive KPI summary cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Fused hairline-divided KPI ledger strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-zinc-200/90 bg-white overflow-hidden divide-x divide-y lg:divide-y-0 divide-zinc-200/80">
         {[
           {
             id: 'active' as QuickFilter,
             label: isToday ? 'Active / Present' : 'Present / Worked',
             value: String(presentCount),
-            note: isToday ? `${activeNowCount} currently punched in` : 'Completed shifts',
+            note: isToday ? `${activeNowCount} punched in now` : 'Completed shifts',
           },
           {
             id: 'late' as QuickFilter,
@@ -298,7 +300,10 @@ export function LiveTodayDashboard({
             id: 'overtime' as QuickFilter,
             label: 'Overtime staff',
             value: String(overtimeCount),
-            note: totalOvertimeMin > 0 ? `${formatMinutes(totalOvertimeMin)} total OT` : 'Souq Extra DIP only',
+            note:
+              totalOvertimeMin > 0
+                ? `${formatMinutes(totalOvertimeMin)} total OT`
+                : 'Souq Extra DIP only',
           },
           {
             id: 'absent' as QuickFilter,
@@ -306,78 +311,82 @@ export function LiveTodayDashboard({
             value: `${absentOrMissing} / ${sickLeaveCount + annualLeaveCount + otherLeaveOrHoliday}`,
             note: `${sickLeaveCount} sick · ${annualLeaveCount} annual`,
           },
-        ].map((card) => (
-          <button
-            key={card.label}
-            type="button"
-            onClick={() =>
-              setQuickFilter((prev) => (prev === card.id ? 'all' : card.id))
-            }
-            className={`text-left rounded-xl border p-5 transition-colors cursor-pointer ${
-              quickFilter === card.id
-                ? 'border-zinc-900 bg-zinc-900 text-white'
-                : 'border-zinc-200 bg-white hover:border-zinc-300'
-            }`}
-          >
-            <p
-              className={`text-xs font-medium ${
-                quickFilter === card.id ? 'text-zinc-300' : 'text-zinc-500'
+        ].map((card) => {
+          const active = quickFilter === card.id;
+          return (
+            <button
+              key={card.label}
+              type="button"
+              onClick={() =>
+                setQuickFilter((prev) => (prev === card.id ? 'all' : card.id))
+              }
+              className={`text-left px-5 py-5 transition-colors duration-150 cursor-pointer ${
+                active
+                  ? 'bg-zinc-950 text-white'
+                  : 'bg-white hover:bg-[#fafaf9] text-zinc-950'
               }`}
             >
-              {card.label}
-            </p>
-            <p
-              className={`mt-2 font-mono text-3xl font-bold tabular-nums ${
-                quickFilter === card.id ? 'text-white' : 'text-zinc-950'
-              }`}
-            >
-              {card.value}
-            </p>
-            <p
-              className={`mt-1 text-xs ${
-                quickFilter === card.id ? 'text-zinc-300' : 'text-zinc-500'
-              }`}
-            >
-              {card.note}
-            </p>
-          </button>
-        ))}
+              <p
+                className={`text-xs font-medium ${
+                  active ? 'text-emerald-400' : 'text-zinc-500'
+                }`}
+              >
+                {card.label}
+              </p>
+              <p
+                className={`mt-2.5 font-mono text-3xl font-bold tracking-[-0.03em] tabular-nums ${
+                  active ? 'text-white' : 'text-zinc-950'
+                }`}
+              >
+                {card.value}
+              </p>
+              <p
+                className={`mt-1.5 text-[11px] tabular-nums ${
+                  active ? 'text-zinc-400' : 'text-zinc-500'
+                }`}
+              >
+                {card.note}
+              </p>
+            </button>
+          );
+        })}
       </div>
 
       {/* Filter & view switch toolbar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200/80 pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          {filterChips.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => setQuickFilter(chip.id)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                quickFilter === chip.id
-                  ? 'border-zinc-900 bg-zinc-900 text-white'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
-              }`}
-            >
-              {chip.label}{' '}
-              <span
-                className={`ml-1 font-mono ${
-                  quickFilter === chip.id ? 'text-zinc-300' : 'text-zinc-400'
+          {filterChips.map((chip) => {
+            const active = quickFilter === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => setQuickFilter(chip.id)}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                  active
+                    ? 'bg-zinc-950 text-white'
+                    : 'text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950'
                 }`}
               >
-                {chip.count}
-              </span>
-            </button>
-          ))}
+                {chip.label}
+                <span
+                  className={`ml-1.5 font-mono tabular-nums ${
+                    active ? 'text-zinc-400' : 'text-zinc-400'
+                  }`}
+                >
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-lg bg-zinc-200/70 p-1 w-fit shrink-0">
+        <div className="ui-segmented w-fit shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('by-site')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              viewMode === 'by-site'
-                ? 'bg-white text-zinc-950 shadow-sm'
-                : 'text-zinc-600 hover:text-zinc-900'
+            className={`ui-segmented-btn ${
+              viewMode === 'by-site' ? 'ui-segmented-active' : 'ui-segmented-idle'
             }`}
           >
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -386,10 +395,8 @@ export function LiveTodayDashboard({
           <button
             type="button"
             onClick={() => setViewMode('table')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              viewMode === 'table'
-                ? 'bg-white text-zinc-950 shadow-sm'
-                : 'text-zinc-600 hover:text-zinc-900'
+            className={`ui-segmented-btn ${
+              viewMode === 'table' ? 'ui-segmented-active' : 'ui-segmented-idle'
             }`}
           >
             <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -419,23 +426,18 @@ export function LiveTodayDashboard({
             ).length;
 
             return (
-              <section
-                key={group.key}
-                className="rounded-xl border border-zinc-200 bg-white overflow-hidden"
-              >
-                <div className="flex flex-col gap-2 px-6 py-4 bg-zinc-50 border-b border-zinc-200 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-zinc-950">
-                      {group.name}{' '}
-                      <span className="ml-1 font-mono text-xs font-medium text-zinc-500">
-                        ({group.rows.length})
-                      </span>
-                    </h3>
-                  </div>
+              <section key={group.key} className="ui-panel">
+                <div className="flex flex-col gap-2 px-6 py-3.5 bg-[#fafaf9] border-b border-zinc-200/80 sm:flex-row sm:items-center sm:justify-between">
+                  <h3 className="text-sm font-bold text-zinc-950">
+                    {group.name}
+                    <span className="ml-2 font-mono text-xs font-medium text-zinc-400 tabular-nums">
+                      {group.rows.length}
+                    </span>
+                  </h3>
                   {group.key !== '__off__' && (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold tabular-nums">
                       <span className="text-emerald-700">
-                        {isToday ? `${siteActive} active now` : `${sitePresent} worked`}
+                        {isToday ? `${siteActive} active` : `${sitePresent} worked`}
                       </span>
                       {siteLate > 0 && (
                         <span className="text-amber-700">{siteLate} late</span>
@@ -444,13 +446,13 @@ export function LiveTodayDashboard({
                         <span className="text-red-700">{siteAbsent} absent</span>
                       )}
                       {siteSick > 0 && (
-                        <span className="text-zinc-700">{siteSick} sick leave</span>
+                        <span className="text-zinc-600">{siteSick} sick</span>
                       )}
                       {siteAnnual > 0 && (
-                        <span className="text-zinc-700">{siteAnnual} annual leave</span>
+                        <span className="text-zinc-600">{siteAnnual} annual</span>
                       )}
                       {siteOtMin > 0 && (
-                        <span className="text-zinc-900">
+                        <span className="text-zinc-950">
                           OT {formatMinutes(siteOtMin)}
                         </span>
                       )}
@@ -462,7 +464,7 @@ export function LiveTodayDashboard({
                   {group.rows.map((row) => (
                     <div
                       key={row.employee.id}
-                      className="flex flex-col gap-2 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-zinc-50"
+                      className="flex flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between hover:bg-[#fafaf9] transition-colors"
                     >
                       <div className="min-w-0">
                         <button
@@ -470,21 +472,23 @@ export function LiveTodayDashboard({
                           onClick={() => onOpenEmployeeDetails(row.employee.id)}
                           className="text-left group cursor-pointer"
                         >
-                          <p className="text-sm font-semibold text-zinc-900 group-hover:text-emerald-700">
+                          <p className="text-sm font-semibold text-zinc-950 group-hover:text-emerald-700 transition-colors">
                             {row.employee.fullName}
                             {row.source === 'deployment' && (
-                              <span className="ml-1.5 text-[11px] font-semibold text-emerald-700">
-                                (Deployed)
+                              <span className="ml-2 text-[11px] font-semibold text-emerald-700">
+                                Deployed
                               </span>
                             )}
                           </p>
-                          <p className="font-mono text-[11px] text-zinc-500 tabular-nums">
-                            {row.shiftLabel !== '—' ? `Shift ${row.shiftLabel}` : row.employee.username}
+                          <p className="font-mono text-[11px] text-zinc-500 tabular-nums mt-0.5">
+                            {row.shiftLabel !== '—'
+                              ? row.shiftLabel
+                              : row.employee.username}
                             {row.punchInAt && ` · In ${formatDubaiTime(row.punchInAt)}`}
                             {row.punchOutAt
                               ? ` / Out ${formatDubaiTime(row.punchOutAt)}`
                               : row.punchInAt && isToday
-                                ? ' · Currently active'
+                                ? ' · Active'
                                 : ''}
                           </p>
                         </button>
@@ -492,7 +496,7 @@ export function LiveTodayDashboard({
 
                       <div className="flex flex-wrap items-center gap-3 shrink-0 text-xs">
                         {row.workedMinutes > 0 && (
-                          <span className="font-mono font-semibold text-zinc-800 tabular-nums">
+                          <span className="font-mono font-semibold text-zinc-900 tabular-nums">
                             {formatMinutes(row.workedMinutes)}
                           </span>
                         )}
@@ -521,7 +525,7 @@ export function LiveTodayDashboard({
                                 reason: row.manualReason,
                               })
                             }
-                            className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 cursor-pointer"
+                            className="ui-btn-secondary min-h-[28px] px-2.5 py-1 text-[11px]"
                           >
                             Edit
                           </button>
@@ -530,9 +534,9 @@ export function LiveTodayDashboard({
                           type="button"
                           onClick={() => onOpenEmployeeDetails(row.employee.id)}
                           aria-label={`Open history for ${row.employee.fullName}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
                         >
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ChevronRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -543,17 +547,17 @@ export function LiveTodayDashboard({
           })}
 
           {groupedBySite.length === 0 && (
-            <div className="rounded-xl border border-zinc-200 bg-white py-12 px-6 text-center text-sm text-zinc-500">
+            <div className="ui-panel py-12 px-6 text-center text-sm text-zinc-500">
               No employees match this filter for {selectedDate}.
             </div>
           )}
         </div>
       ) : (
         /* Table view */
-        <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+        <div className="ui-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-zinc-50 text-xs font-semibold text-zinc-500 border-b border-zinc-200">
+              <thead className="ui-table-head">
                 <tr>
                   <th className="py-3 px-6">Employee</th>
                   <th className="py-3 px-4">Site &amp; shift</th>
@@ -565,14 +569,14 @@ export function LiveTodayDashboard({
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {filteredRows.map((row) => (
-                  <tr key={row.employee.id} className="hover:bg-zinc-50 transition-colors">
-                    <td className="py-3.5 px-6">
+                  <tr key={row.employee.id} className="hover:bg-[#fafaf9] transition-colors">
+                    <td className="py-3 px-6">
                       <button
                         type="button"
                         onClick={() => onOpenEmployeeDetails(row.employee.id)}
                         className="text-left cursor-pointer group"
                       >
-                        <p className="font-semibold text-zinc-900 group-hover:text-emerald-700">
+                        <p className="font-semibold text-zinc-950 group-hover:text-emerald-700 transition-colors">
                           {row.employee.fullName}
                         </p>
                         <p className="font-mono text-[11px] text-zinc-500">
@@ -580,12 +584,12 @@ export function LiveTodayDashboard({
                         </p>
                       </button>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-4">
                       <p className="text-zinc-800 font-medium">
                         {row.siteName}
                         {row.source === 'deployment' && (
-                          <span className="ml-1.5 text-[11px] font-semibold text-emerald-700">
-                            (Deployed)
+                          <span className="ml-2 text-[11px] font-semibold text-emerald-700">
+                            Deployed
                           </span>
                         )}
                       </p>
@@ -593,7 +597,7 @@ export function LiveTodayDashboard({
                         {row.shiftLabel}
                       </p>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs text-zinc-800 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-xs text-zinc-800 tabular-nums whitespace-nowrap">
                       {formatDubaiTime(row.punchInAt)} / {formatDubaiTime(row.punchOutAt)}
                       {isRowActive(row) && isToday && (
                         <span className="block text-[11px] font-sans font-semibold text-emerald-700">
@@ -601,7 +605,7 @@ export function LiveTodayDashboard({
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-xs text-zinc-900 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-4 text-right font-mono text-xs text-zinc-950 tabular-nums whitespace-nowrap">
                       {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
                       {row.overtimeMinutes > 0 && (
                         <span className="block text-[11px] font-semibold text-emerald-700">
@@ -609,7 +613,7 @@ export function LiveTodayDashboard({
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-xs">
+                    <td className="py-3 px-4 text-xs">
                       <p className={`font-semibold ${statusColorClass(row.status)}`}>
                         {row.status === 'leave' && row.leaveTypeName
                           ? row.leaveTypeName
@@ -622,8 +626,8 @@ export function LiveTodayDashboard({
                         </p>
                       )}
                     </td>
-                    <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="py-3 px-6 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
                         {isAdmin && (
                           <button
                             type="button"
@@ -639,7 +643,7 @@ export function LiveTodayDashboard({
                               })
                             }
                             title="Add or correct attendance"
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 transition-colors cursor-pointer"
+                            className="ui-btn-secondary min-h-[30px] px-2.5 py-1 text-[11px]"
                           >
                             <ClipboardEdit className="h-3.5 w-3.5" aria-hidden="true" />
                             <span className="hidden sm:inline">Edit</span>
@@ -649,9 +653,9 @@ export function LiveTodayDashboard({
                           type="button"
                           onClick={() => onOpenEmployeeDetails(row.employee.id)}
                           aria-label={`Open details for ${row.employee.fullName}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
                         >
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ChevronRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </td>
@@ -659,7 +663,7 @@ export function LiveTodayDashboard({
                 ))}
                 {filteredRows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-10 px-6 text-center text-sm text-zinc-500">
+                    <td colSpan={6} className="py-12 px-6 text-center text-sm text-zinc-500">
                       No employees match this filter for {selectedDate}.
                     </td>
                   </tr>

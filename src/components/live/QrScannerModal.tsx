@@ -186,9 +186,9 @@ export function QrScannerModal({ onClose, onSuccess }: QrScannerModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white overflow-hidden shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200">
+    <div className="backdrop-enter fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="modal-enter w-full max-w-sm rounded-2xl border border-zinc-200/90 bg-white overflow-hidden shadow-[0_24px_60px_rgba(9,9,11,0.28)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200/90">
           <div className="flex items-center gap-2">
             <Camera className="h-4 w-4 text-emerald-700" aria-hidden="true" />
             <h2 className="text-sm font-bold text-zinc-950">Scan branch QR</h2>
@@ -197,7 +197,7 @@ export function QrScannerModal({ onClose, onSuccess }: QrScannerModalProps) {
             type="button"
             onClick={() => void handleClose()}
             aria-label="Close scanner"
-            className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -206,12 +206,23 @@ export function QrScannerModal({ onClose, onSuccess }: QrScannerModalProps) {
         <div className="p-5">
           {(step === 'starting_camera' || step === 'scanning') && (
             <div className="space-y-4">
-              <div className="relative overflow-hidden rounded-xl bg-zinc-950 aspect-square">
+              <div className="relative overflow-hidden rounded-xl border border-zinc-800/80 bg-[#0f0f10] aspect-square">
                 <div id={READER_ELEMENT_ID} className="w-full h-full" />
+                {step === 'scanning' && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-8"
+                  >
+                    <span className="absolute top-0 left-0 h-5 w-5 border-t-2 border-l-2 border-emerald-400/90" />
+                    <span className="absolute top-0 right-0 h-5 w-5 border-t-2 border-r-2 border-emerald-400/90" />
+                    <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-emerald-400/90" />
+                    <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-emerald-400/90" />
+                  </div>
+                )}
                 {step === 'starting_camera' && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-950 text-white text-xs">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#0f0f10] text-white text-xs">
                     <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
-                    <span>Starting camera…</span>
+                    <span className="text-zinc-300">Starting camera…</span>
                   </div>
                 )}
               </div>
@@ -226,17 +237,23 @@ export function QrScannerModal({ onClose, onSuccess }: QrScannerModalProps) {
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
               {step === 'getting_gps' ? (
                 <>
-                  <MapPin className="h-8 w-8 text-emerald-600 animate-pulse" />
+                  <div className="relative flex h-12 w-12 items-center justify-center">
+                    <Loader2 className="h-12 w-12 animate-spin text-emerald-700/30" />
+                    <MapPin
+                      className="absolute h-5 w-5 text-emerald-700"
+                      aria-hidden="true"
+                    />
+                  </div>
                   <p className="text-sm font-bold text-zinc-950">Checking your location…</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 max-w-xs">
                     Verifying you are inside the site GPS radius.
                   </p>
                 </>
               ) : (
                 <>
-                  <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+                  <Loader2 className="h-8 w-8 animate-spin text-emerald-700" />
                   <p className="text-sm font-bold text-zinc-950">Recording attendance…</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 max-w-xs">
                     Verifying QR signature and shift schedule.
                   </p>
                 </>
@@ -246,14 +263,14 @@ export function QrScannerModal({ onClose, onSuccess }: QrScannerModalProps) {
 
           {step === 'error' && (
             <div className="py-6 flex flex-col items-center text-center gap-3">
-              <AlertCircle className="h-10 w-10 text-red-500" aria-hidden="true" />
+              <AlertCircle className="h-10 w-10 text-red-600" aria-hidden="true" />
               <p className="text-sm font-bold text-zinc-950">Punch not recorded</p>
               <p className="text-xs leading-5 text-zinc-600 max-w-xs">{errorMsg}</p>
               <div className="mt-3 flex items-center gap-2 w-full">
                 <button
                   type="button"
                   onClick={() => void handleClose()}
-                  className="flex-1 min-h-[42px] rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800 hover:bg-zinc-50 cursor-pointer"
+                  className="ui-btn-secondary flex-1 min-h-[44px]"
                 >
                   Close
                 </button>
